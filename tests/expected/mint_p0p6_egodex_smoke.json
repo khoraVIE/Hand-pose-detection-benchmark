@@ -1,0 +1,22 @@
+{
+ "backend": "mint",
+ "version": "v1-1bd21e4-w32-smooth-p0p6-r378x518",
+ "dataset": "egodex",
+ "clips": "smoke",
+ "per_clip": {
+  "egodex-test-pour-ep000": {
+   "hand_pa_mpjpe_mm": 8.797197,
+   "hand_ra_mpjpe_mm": 16.148629,
+   "cam_rot_err_deg": 0.268681,
+   "cam_rpe_1s_m": 0.002239,
+   "hand_frames_scored": 1.0
+  },
+  "egodex-test-assemble_disassemble_furniture_bench_chair-ep083": {
+   "hand_pa_mpjpe_mm": 10.339773,
+   "hand_ra_mpjpe_mm": 18.32031,
+   "cam_rot_err_deg": 0.895764,
+   "cam_rpe_1s_m": 0.011002,
+   "hand_frames_scored": 1.0
+  }
+ }
+}

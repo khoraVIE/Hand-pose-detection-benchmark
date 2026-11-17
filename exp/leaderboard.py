@@ -1,0 +1,97 @@
+"""Build the leaderboard from the stored summaries: results/leaderboard.csv and the tables in README.md.
+
+    python -m exp.leaderboard            rewrite both
+    python -m exp.leaderboard --check    exit 1 if either is out of date (used by the tests)
+
+One table per dataset, one row per method of the study (backends.STUDY) plus any other run tag that has a
+`results/<tag>/<dataset>/leaderboard.json` (written by `python -m exp.evaluate --clips leaderboard`). A method
+without that summary keeps a TODO row, so the tables show what is still to run.
+"""
+
+import argparse
+import csv
+import io
+import json
+from pathlib import Path
+
+from backends import STUDY
+from data_provider import DATASETS
+
+REPO = Path(__file__).resolve().parents[1]
+START, END = "<!-- leaderboard:start -->", "<!-- leaderboard:end -->"
+# Metric of a summary -> (table header, decimals).
+COLUMNS = {
+    "hand_pa_mpjpe_mm": ("PA-MPJPE mm", 1),
+    "hand_ra_mpjpe_mm": ("RA-MPJPE mm", 1),
+    "cam_rot_err_deg": ("Cam rot deg", 2),
+    "cam_rpe_1s_m": ("Cam RPE 1 s m", 3),
+    "hand_frames_scored": ("Hands scored", 3),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--results", default=str(REPO / "results"))
+    parser.add_argument("--readme", default=str(REPO / "README.md"))
+    parser.add_argument("--check", action="store_true", help="change nothing; exit 1 if a file is out of date")
+    args = parser.parse_args(argv)
+    results, readme = Path(args.results), Path(args.readme)
+
+    rows, tables = [], []
+    for dataset in DATASETS:
+        other_tags = sorted(p.parts[-3] for p in results.glob(f"*/{dataset}/leaderboard.json"))
+        lines = [
+            f"**{dataset}**",
+            "",
+            "| Method | Version | Clips | " + " | ".join(h for h, _ in COLUMNS.values()) + " | GPU-h / video-h | GPU |",
+            "|---|---|---|" + "---|" * (len(COLUMNS) + 2),
+        ]
+        for tag in [*STUDY, *(t for t in other_tags if t not in STUDY)]:
+            summary_file = results / tag / dataset / "leaderboard.json"
+            row = {"tag": tag, "dataset": dataset, "version": "", "n_clips": "", **dict.fromkeys(COLUMNS, "")}
+            row.update(gpu_h_per_video_h="", gpu="")
+            if summary_file.is_file():
+                summary = json.loads(summary_file.read_text())
+                row.update(version=summary["version"] or "", n_clips=str(summary["n_clips"]))
+                for name, (_, decimals) in COLUMNS.items():
+                    value = summary["metrics"].get(name)
+                    row[name] = "" if value is None else f"{value:.{decimals}f}"
+                if summary["gpu_h_per_video_h"] is not None:
+                    row.update(gpu_h_per_video_h=f"{summary['gpu_h_per_video_h']:.2f}", gpu=" + ".join(summary["gpu"]))
+            rows.append(row)
+            version = f"`{row['version']}`" if row["version"] else "TODO"
+            cells = [f"`{tag}`", version, *(row[name] or "TODO" for name in list(row)[3:])]
+            lines.append("| " + " | ".join(cells) + " |")
+        tables.append("\n".join(lines))
+
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    csv_text = buffer.getvalue()
+
+    text = readme.read_text(encoding="utf-8")
+    if START not in text or END not in text:
+        raise ValueError(f"{readme} has no {START} ... {END} block")
+    head, tail = text.split(START)[0], text.split(END)[1]
+    new_text = head + START + "\n" + "\n\n".join(tables) + "\n" + END + tail
+
+    csv_file = results / "leaderboard.csv"
+    stale = [
+        str(path)
+        for path, wanted in ((csv_file, csv_text), (readme, new_text))
+        if not path.is_file() or path.read_text(encoding="utf-8") != wanted
+    ]
+    if args.check:
+        if stale:
+            print(f"out of date: {stale}; run python -m exp.leaderboard")
+        return 1 if stale else 0
+    csv_file.parent.mkdir(parents=True, exist_ok=True)
+    csv_file.write_text(csv_text, encoding="utf-8")
+    readme.write_text(new_text, encoding="utf-8")
+    print(f"==> {len(rows)} rows, {sum(1 for r in rows if r['n_clips'])} with results -> {csv_file}, {readme}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

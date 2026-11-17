@@ -1,0 +1,31 @@
+[project]
+name = "khora-pose-detection-research"
+version = "0.1.0"
+description = "A study of egocentric hand and camera pose estimation: backends, datasets, metrics"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Run the data checks with: pytest -m integration (see tests/test_integration.py)
+markers = [
+    "integration: needs downloaded clips under data/ (skipped by default)",
+    "gpu: needs a GPU and a backend env (skipped by default)",
+]
+addopts = "-m 'not gpu and not integration'"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["third_party", "data", "out"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]  # line length is the formatter's job
+
+[tool.mypy]
+python_version = "3.11"
+explicit_package_bases = true   # a plain source tree, not an installed package
+ignore_missing_imports = true
+disallow_untyped_defs = true
+exclude = ["^third_party/", "^data/", "^out/"]

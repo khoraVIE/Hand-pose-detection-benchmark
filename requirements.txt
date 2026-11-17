@@ -1,0 +1,12 @@
+# The core env: run.py, the dataset readers, the metrics and the tests. No model runs in it; each backend has its
+# own env under backends/envs/.
+numpy>=1.26
+pyyaml>=6
+pyarrow>=15     # EgoDex (LeRobot parquet)
+zarr>=3         # EgoVerse (zarr v3 episodes)
+av>=13          # PyAV: video decoding and staging, FFmpeg bundled in the wheel
+
+# Development
+pytest>=8
+ruff>=0.6
+mypy>=1.11
