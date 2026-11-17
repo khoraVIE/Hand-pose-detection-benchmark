@@ -1,0 +1,22 @@
+# Where each dataset lives under the data root (--data-root, default data/) and its named clip sets.
+#
+# A clip set is a fixed list of clip ids, so two people who run the same set get comparable numbers:
+#   smoke        two short clips, for the quick test and the integration tests
+#   leaderboard  the set every backend is run on for the README table
+#
+# TODO: fill the two `leaderboard` sets. Proposed: 20 EgoDex test episodes (one per task) and 5 aria episodes.
+datasets:
+  egodex:
+    root: egodex_lerobot
+    clip_sets:
+      smoke:
+        - egodex-test-pour-ep000                                             # 190 frames
+        - egodex-test-assemble_disassemble_furniture_bench_chair-ep083       # 176 frames
+      leaderboard: []
+  egoverse_aria:
+    root: egoverse
+    clip_sets:
+      smoke:
+        - egoverse-aria-2026-01-06-03-41-24-917000                           # 2,990 frames
+        - egoverse-aria-2026-01-22-19-37-32-131000                           # 3,116 frames
+      leaderboard: []

@@ -1,0 +1,11 @@
+# Downloaded datasets, model weights and backend envs
+/data
+# Predictions and job files (run.py)
+/out
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/

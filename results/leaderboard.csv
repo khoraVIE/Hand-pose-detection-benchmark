@@ -1,0 +1,13 @@
+tag,dataset,version,n_clips,hand_pa_mpjpe_mm,hand_ra_mpjpe_mm,cam_rot_err_deg,cam_rpe_1s_m,hand_frames_scored,gpu_h_per_video_h,gpu
+mint,egodex,,,,,,,,,
+hawor,egodex,,,,,,,,,
+dynhamr,egodex,,,,,,,,,
+ace_vipe,egodex,,,,,,,,,
+ace_hawor,egodex,,,,,,,,,
+ace_lingbot,egodex,,,,,,,,,
+mint,egoverse_aria,,,,,,,,,
+hawor,egoverse_aria,,,,,,,,,
+dynhamr,egoverse_aria,,,,,,,,,
+ace_vipe,egoverse_aria,,,,,,,,,
+ace_hawor,egoverse_aria,,,,,,,,,
+ace_lingbot,egoverse_aria,,,,,,,,,
