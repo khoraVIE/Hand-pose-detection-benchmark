@@ -1,0 +1,11 @@
+# Inference-only dependencies. No viewer, training, simulation or robot packages.
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+einops==0.8.2
+PyYAML==6.0.3
+safetensors==0.8.0
+scipy==1.15.3
+smplx==0.1.28
+tqdm==4.68.3
+
+huggingface-hub==1.20.1

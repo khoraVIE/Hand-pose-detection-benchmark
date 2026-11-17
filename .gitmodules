@@ -1,0 +1,3 @@
+[submodule "third_party/wuji-ego-mint"]
+	path = third_party/wuji-ego-mint
+	url = https://github.com/wuji-technology/wuji-ego-mint.git

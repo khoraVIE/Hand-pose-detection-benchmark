@@ -1,0 +1,3 @@
+clip_id,cam_ate_m,cam_ate_scaled_m,cam_path_len_gt_m,cam_path_len_pred_m,cam_rot_err_deg,cam_rpe_1s_m,cam_scale,camera_coverage,hand_cam_mpjpe_mm,hand_cam_mpjpe_vis_mm,hand_det_map,hand_frames_scored,hand_ga_mpjpe_mm,hand_gt_visible,hand_pa_mpjpe_mm,hand_pa_mpjpe_vis_mm,hand_ra_mpjpe_mm,hand_ra_mpjpe_vis_mm
+egodex-test-pour-ep000,0.00281525,0.00114089,0.0693815,0.104613,0.268681,0.00223918,0.793284,1,106.764,90.3947,0.243902,1,106.801,0.110526,8.7972,8.68473,16.1486,18.1103
+egodex-test-assemble_disassemble_furniture_bench_chair-ep083,0.0178615,0.0160525,0.157505,0.157669,0.895764,0.0110024,1.38596,1,93.4286,92.9903,0.772834,1,95.0218,0.997159,10.3398,10.3329,18.3203,18.1693

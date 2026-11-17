@@ -53,8 +53,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # Cost counts only when every scored clip has a run record with a wall time (one GPU per run).
     timed = len(records) == len(per_clip) and all(r.get("wall_s") for r in records)
-    video_s = sum(r["video_s"] for r in records) if timed else None
-    wall_s = sum(r["wall_s"] for r in records) if timed else None
+    video_s = round(sum(r["video_s"] for r in records), 2) if timed else None
+    wall_s = round(sum(r["wall_s"] for r in records), 1) if timed else None
     metrics = aggregate(list(per_clip.values()))
     # A list of clip ids on the command line is not a named set.
     clip_set = "custom" if args.clips.split(",")[0].strip() in clip_ids else args.clips
