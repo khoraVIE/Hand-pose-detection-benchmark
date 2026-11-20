@@ -9,3 +9,5 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+# Per-run metrics (exp.evaluate); only the leaderboard is committed
+/results/*/

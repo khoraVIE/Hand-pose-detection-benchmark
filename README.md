@@ -233,7 +233,7 @@ exp/
 utils/
   metrics.py  alignment.py  joints.py
 scripts/<dataset>/<backend>.sh   run + evaluate, one per pair
-results/                  leaderboard.csv, and per run <tag>/<dataset>/<clip set>.csv|json
+results/                  leaderboard.csv (committed); per run <tag>/<dataset>/<clip set>.csv|json (local only)
 tests/                    unit tests (no data, no GPU); `pytest -m integration` for the data checks
 ```
 
