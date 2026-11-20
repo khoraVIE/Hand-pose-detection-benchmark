@@ -1,11 +1,11 @@
 tag,dataset,version,n_clips,hand_pa_mpjpe_mm,hand_ra_mpjpe_mm,cam_rot_err_deg,cam_rpe_1s_m,hand_frames_scored,gpu_h_per_video_h,gpu
-mint,egodex,,,,,,,,,
+mint,egodex,v1-1bd21e4-w32-smooth-p0p6-r378x518,20,10.4,22.1,0.69,0.006,0.990,3.37,NVIDIA H100 80GB HBM3
 hawor,egodex,,,,,,,,,
 dynhamr,egodex,,,,,,,,,
 ace_vipe,egodex,,,,,,,,,
 ace_hawor,egodex,,,,,,,,,
 ace_lingbot,egodex,,,,,,,,,
-mint,egoverse_aria,,,,,,,,,
+mint,egoverse_aria,v1-1bd21e4-w32-smooth-p0p6-r378x518,5,8.8,22.3,14.23,0.033,0.967,2.29,NVIDIA H100 80GB HBM3
 hawor,egoverse_aria,,,,,,,,,
 dynhamr,egoverse_aria,,,,,,,,,
 ace_vipe,egoverse_aria,,,,,,,,,

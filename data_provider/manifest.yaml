@@ -4,7 +4,8 @@
 #   smoke        two short clips, for the quick test and the integration tests
 #   leaderboard  the set every backend is run on for the README table
 #
-# TODO: fill the two `leaderboard` sets. Proposed: 20 EgoDex test episodes (one per task) and 5 aria episodes.
+# The leaderboard sets: 20 EgoDex test episodes (one per task, every 2.6th task of the 52 in sorted order, first
+# episode of each) and 5 aria episodes (every 10th in sorted order).
 datasets:
   egodex:
     root: egodex_lerobot
@@ -12,11 +13,36 @@ datasets:
       smoke:
         - egodex-test-pour-ep000                                             # 190 frames
         - egodex-test-assemble_disassemble_furniture_bench_chair-ep083       # 176 frames
-      leaderboard: []
+      leaderboard:                                                         # 20 tasks, first episode of each; 9,218 frames
+        - egodex-test-add_remove_lid-ep000
+        - egodex-test-assemble_disassemble_legos-ep000
+        - egodex-test-boil_serve_egg-ep000
+        - egodex-test-clip_unclip_papers-ep000
+        - egodex-test-crumple_flatten_paper-ep000
+        - egodex-test-dry_hands-ep000
+        - egodex-test-fold_unfold_paper_origami-ep000
+        - egodex-test-gather_roll_dice-ep000
+        - egodex-test-load_dispense_ice-ep000
+        - egodex-test-make_sandwich-ep000
+        - egodex-test-peel_place_sticker-ep000
+        - egodex-test-play_piano-ep000
+        - egodex-test-pour-ep000
+        - egodex-test-screw_unscrew_bottle_cap-ep000
+        - egodex-test-slot_batteries-ep000
+        - egodex-test-sweep_dustpan-ep000
+        - egodex-test-type_keyboard-ep000
+        - egodex-test-use_rubiks_cube-ep000
+        - egodex-test-wipe_kitchen_surfaces-ep000
+        - egodex-test-wrap_unwrap_food-ep000
   egoverse_aria:
     root: egoverse
     clip_sets:
       smoke:
         - egoverse-aria-2026-01-06-03-41-24-917000                           # 2,990 frames
         - egoverse-aria-2026-01-22-19-37-32-131000                           # 3,116 frames
-      leaderboard: []
+      leaderboard:                                                         # every 10th clip by date; 20,713 frames
+        - egoverse-aria-2025-09-20-17-42-51-000000
+        - egoverse-aria-2025-11-16-04-55-00-132000
+        - egoverse-aria-2025-11-24-20-24-01-320000
+        - egoverse-aria-2025-12-17-08-29-37-532000
+        - egoverse-aria-2026-01-22-19-37-32-131000

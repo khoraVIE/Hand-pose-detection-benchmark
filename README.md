@@ -27,7 +27,7 @@ edit them by hand.
 
 | Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
 |---|---|---|---|---|---|---|---|---|---|
-| `mint` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 20 | 10.4 | 22.1 | 0.69 | 0.006 | 0.990 | 3.37 | NVIDIA H100 80GB HBM3 |
 | `hawor` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 | `dynhamr` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 | `ace_vipe` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
@@ -38,7 +38,7 @@ edit them by hand.
 
 | Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
 |---|---|---|---|---|---|---|---|---|---|
-| `mint` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 5 | 8.8 | 22.3 | 14.23 | 0.033 | 0.967 | 2.29 | NVIDIA H100 80GB HBM3 |
 | `hawor` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 | `dynhamr` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 | `ace_vipe` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
