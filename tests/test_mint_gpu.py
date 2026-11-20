@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 
 import run
+from backends.base import FRAME_COUNT_TOLERANCE_MIN, FRAME_COUNT_TOLERANCE_RATIO
 from data_provider import open_dataset, select_clips
 from pose_format import load, validate
 
@@ -20,10 +21,14 @@ def test_mint_runs_on_a_smoke_clip(tmp_path: Path) -> None:
     clip_id = select_clips(dataset, "smoke")[0]
     args = ["--backend", "mint", "--dataset", "egodex", "--clips", clip_id, "--out", str(tmp_path)]
     assert run.main(args) == 0
-    pose = load(tmp_path / "mint/egodex" / f"{clip_id}.npz")
+    result = tmp_path / "mint/egodex" / f"{clip_id}.npz"
+    pose = load(result)
     validate(pose)
-    assert pose.n_frames == dataset.load_clip(clip_id).n_frames
+    expected = dataset.load_clip(clip_id).n_frames
+    assert abs(pose.n_frames - expected) <= max(FRAME_COUNT_TOLERANCE_MIN, FRAME_COUNT_TOLERANCE_RATIO * expected)
     assert np.isfinite(pose.left.joints_world).any() or np.isfinite(pose.right.joints_world).any()
-    assert (tmp_path / "mint/egodex" / f"{clip_id}.json").is_file()
+    assert result.with_suffix(".json").is_file()
     # A second call finds the prediction and runs nothing.
+    written = result.stat().st_mtime_ns
     assert run.main(args) == 0
+    assert result.stat().st_mtime_ns == written

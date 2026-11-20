@@ -9,13 +9,14 @@ layout is described in backends/mint.py, which reads it.
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 import numpy as np
-from download_models import MODEL_SHA256, SOURCE_REVISION, sha256
+from download_models import SOURCE_REVISION, verify_checkpoint
 
 REPO = Path(__file__).resolve().parents[3]
 SOURCE = REPO / "third_party" / "wuji-ego-mint"
@@ -24,6 +25,10 @@ SOURCE = REPO / "third_party" / "wuji-ego-mint"
 GPU_RESERVE_BYTES = 12 * 2**30
 PREPROCESS_CHUNK = 256
 MANO_BATCH = 128
+# The decoded frame count may differ a little from the staged one (OpenCV can drop the last frame of an H.264
+# stream); the same tolerance as backends/base.py, which the adapter applies to the export.
+FRAME_COUNT_TOLERANCE_MIN = 10
+FRAME_COUNT_TOLERANCE_RATIO = 0.005
 
 
 def main() -> None:
@@ -37,10 +42,16 @@ def main() -> None:
 
     # The recipe is the pinned source and checkpoint; refuse to run anything else under its name.
     checkpoint = models / "model.safetensors"
-    revision = subprocess.check_output(["git", "-C", str(SOURCE), "rev-parse", "HEAD"], text=True).strip()
-    if revision != SOURCE_REVISION or subprocess.run(["git", "-C", str(SOURCE), "diff", "--quiet", "HEAD"]).returncode:
+    try:
+        revision = subprocess.check_output(["git", "-C", str(SOURCE), "rev-parse", "HEAD"], text=True).strip()
+        changes = subprocess.check_output(["git", "-C", str(SOURCE), "status", "--porcelain"], text=True)
+    except (FileNotFoundError, subprocess.CalledProcessError) as error:
+        raise RuntimeError(
+            f"Cannot check the MINT source: {SOURCE} must be a git checkout and git on the PATH"
+        ) from error
+    if revision != SOURCE_REVISION or changes:
         raise ValueError(f"MINT source must be the unmodified revision {SOURCE_REVISION}: git submodule update --init")
-    if not checkpoint.is_file() or sha256(checkpoint) != MODEL_SHA256:
+    if not verify_checkpoint(models):
         raise ValueError("MINT checkpoint missing or changed; run download_models.py")
     for side in ("LEFT", "RIGHT"):
         if not (models / "mano" / f"MANO_{side}.pkl").is_file():
@@ -61,7 +72,7 @@ def main() -> None:
     if not torch.cuda.is_available():
         raise RuntimeError("MINT requires a CUDA GPU; launch inside a GPU allocation")
     torch.manual_seed(42)
-    torch.set_num_threads(4)
+    torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "4")))  # run_job.sh sets it for every math library
     # Point the upstream MANO loader at our model folder instead of linking assets into its checkout.
     mano._MANO_DIR = mano._MANO_RIGHT_DIR = mano._MANO_LEFT_DIR = models / "mano"
 
@@ -84,9 +95,10 @@ def main() -> None:
     info = json.loads(video.with_suffix(".json").read_text())
     start = time.perf_counter()
     frames = read_video(video, max_frames=None, target_fps=None).frames_rgb
-    n = info["n_frames"]
-    if len(frames) != n:
-        raise ValueError(f"MINT decoded {len(frames)} frames, the staged video has {n}")
+    staged, n = info["n_frames"], len(frames)
+    if abs(n - staged) > max(FRAME_COUNT_TOLERANCE_MIN, FRAME_COUNT_TOLERANCE_RATIO * staged):
+        raise ValueError(f"MINT decoded {n} frames, the staged video has {staged}")
+    info.update(n_frames=n, staged_n_frames=staged)  # the export's frame axis is the decoded one
     timings["decode_s"] = time.perf_counter() - start
 
     print(f"==> Inference on {n} frames...", flush=True)
@@ -117,6 +129,8 @@ def main() -> None:
     w2c = np.tile(np.eye(4), (n, 1, 1))
     w2c[:, :3, :4] = extrinsic[0].numpy()
     camera = np.linalg.inv(w2c)
+    if prediction.get("hand_confidence") is None:
+        raise ValueError("MINT returned no hand presence; the checkpoint must have the presence head")
     confidence = np.asarray(prediction["hand_confidence"], dtype=np.float64)
     if confidence.shape != (n, 2) or not np.isfinite(confidence).all():
         raise ValueError("MINT hand presence does not match the video's frames")

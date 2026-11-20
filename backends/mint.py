@@ -25,10 +25,12 @@ from pathlib import Path
 import numpy as np
 
 from backends.base import FRAME_COUNT_TOLERANCE_MIN, FRAME_COUNT_TOLERANCE_RATIO, JobBackend
+from backends.envs.mint.download_models import SOURCE_REVISION
 from data_provider.base import Clip
 from pose_format import ClipPose, HandPose, validate
 
-BASE_RECIPE = "v1-1bd21e4-w32-smooth"  # checkpoint v1, upstream commit 1bd21e4, 32-frame windows, smooth hands
+# Checkpoint v1 at the pinned upstream commit (the one the job enforces), 32-frame windows, smooth hands.
+BASE_RECIPE = f"v1-{SOURCE_REVISION[:7]}-w32-smooth"
 
 
 class MintBackend(JobBackend):

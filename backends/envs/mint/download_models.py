@@ -3,7 +3,8 @@
     python backends/envs/mint/download_models.py --mano-source <folder with MANO_LEFT.pkl and MANO_RIGHT.pkl>
 
 Writes data/models/mint/model.safetensors (4.56 GB, checksum verified), mano/MANO_LEFT.pkl, mano/MANO_RIGHT.pkl
-and manifest.json. Needs only the Python standard library and `curl`.
+and manifest.json, which also stamps the verified checkpoint (hash, size, mtime) so the job does not hash 4.56 GB
+on every clip. Needs only the Python standard library and `curl`.
 
 MANO is not ours to distribute: register at https://mano.is.tue.mpg.de/, accept its licence and download the
 models. The MINT env has no chumpy, so the two pickles must be plain-NumPy ones; the original release's chumpy
@@ -33,6 +34,42 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def write_manifest(models: Path) -> None:
+    """Record the pinned checkpoint and stamp the file as verified (its hash, size and mtime)."""
+    stat = (models / "model.safetensors").stat()
+    manifest = dict(
+        repo=MODEL_REPO, revision=MODEL_REVISION, sha256=MODEL_SHA256, size=stat.st_size, mtime_ns=stat.st_mtime_ns
+    )
+    (models / "manifest.json").write_text(json.dumps(manifest, indent=2))
+
+
+def verify_checkpoint(models: Path) -> bool:
+    """Whether models/model.safetensors is the pinned checkpoint.
+
+    Hashing 4.56 GB takes a minute on a network mount, so the stamp in manifest.json stands in for it once the
+    file has been verified. A missing or stale stamp (a copied or re-downloaded file) means one full hash, after
+    which the stamp is renewed.
+    """
+    checkpoint = models / "model.safetensors"
+    if not checkpoint.is_file():
+        return False
+    stat = checkpoint.stat()
+    try:
+        stamp = json.loads((models / "manifest.json").read_text())
+    except (OSError, ValueError):
+        stamp = {}
+    if (
+        stamp.get("sha256") == MODEL_SHA256
+        and stamp.get("size") == stat.st_size
+        and stamp.get("mtime_ns") == stat.st_mtime_ns
+    ):
+        return True
+    if sha256(checkpoint) != MODEL_SHA256:
+        return False
+    write_manifest(models)
+    return True
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--models", type=Path, default=REPO / "data/models/mint", help="the model folder to fill")
@@ -42,7 +79,7 @@ def main() -> None:
     models.mkdir(parents=True, exist_ok=True)
 
     checkpoint = models / "model.safetensors"
-    if checkpoint.is_file() and sha256(checkpoint) == MODEL_SHA256:
+    if verify_checkpoint(models):
         print(f"==> Checkpoint already at {checkpoint}")
     else:
         print(f"==> Downloading the MINT checkpoint to {checkpoint}...")
@@ -53,7 +90,9 @@ def main() -> None:
             check=True,
         )
         if sha256(partial) != MODEL_SHA256:
-            raise ValueError(f"MINT checksum mismatch; inspect {partial}")
+            # Keep nothing: a resumed download of a bad file can only ever be the same bad file.
+            partial.unlink()
+            raise ValueError("MINT checksum mismatch; the download was discarded, run this script again")
         partial.replace(checkpoint)
 
     print(f"==> Copying the MANO models from {args.mano_source}...")
@@ -70,8 +109,7 @@ def main() -> None:
         target.parent.mkdir(exist_ok=True)
         if source.resolve() != target.resolve():
             shutil.copyfile(source, target)
-    manifest = dict(repo=MODEL_REPO, revision=MODEL_REVISION, sha256=MODEL_SHA256)
-    (models / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    write_manifest(models)
     print(f"==> MINT models ready at {models}")
 
 

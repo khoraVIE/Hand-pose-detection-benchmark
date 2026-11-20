@@ -16,6 +16,7 @@ set -euo pipefail
 # Environment (defaults under this repo's data/ folder):
 #   POSE_MINT_PYTHON   python of the MINT env, from setup_env.sh (data/envs/mint/bin/python)
 #   POSE_MINT_MODELS   MINT weights and MANO files, from download_models.py (data/models/mint)
+#   POSE_MINT_THREADS  CPU threads for the math libraries and torch (4)
 #
 # Example:
 #   backends/envs/mint/run_job.sh \
@@ -27,8 +28,9 @@ REPO="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 JOB_SCRIPT="${SCRIPT_DIR}/job.py"
 MINT_PYTHON="${POSE_MINT_PYTHON:-${REPO}/data/envs/mint/bin/python}"
 MODEL_CACHE="${POSE_MINT_MODELS:-${REPO}/data/models/mint}"
-# Threads per math library: the default (one per core) oversubscribes the cores when several jobs share a node.
-MATH_THREADS=4
+# Threads per math library (job.py reads OMP_NUM_THREADS for torch too): the default, one per core,
+# oversubscribes the cores when several jobs share a node.
+MATH_THREADS="${POSE_MINT_THREADS:-4}"
 
 usage() {
   awk '/^set -euo pipefail/ { in_header = 1; next }

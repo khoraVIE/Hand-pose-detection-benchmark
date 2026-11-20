@@ -32,7 +32,8 @@ separately: register at [mano.is.tue.mpg.de](https://mano.is.tue.mpg.de/) and do
 
 The job runs the pinned upstream unchanged: `mint_step2.yaml`, the whole video in 32-frame windows, chunked
 cameras, the smooth hand mode, on a 518x378 copy of the clip. It refuses to run if the submodule is not at its pin
-or the checkpoint's checksum differs, so a result's version tag always means the same model.
+(checked with `git`, which the job machine needs on its PATH) or the checkpoint's checksum differs, so a result's
+version tag always means the same model.
 
 ## Status
 
