@@ -138,13 +138,17 @@ See what a run would do, without data, env or GPU:
 python run.py --backend mint --dataset egodex --clips smoke --dry-run
 ```
 
-Then run it for real on a GPU machine (two short clips, a few minutes including the model load), and check the
-numbers against ours:
+Then run it for real (two short clips, a few minutes including the model load), and check the numbers against
+ours:
 
 ```bash
 bash scripts/egodex/mint.sh
 pytest -m integration
 ```
+
+The job runs on the GPU of the current machine. On a cluster or in a container, say how to reach a GPU once in
+[`scripts/config.sh`](scripts/config.sh) (or a personal, uncommitted `scripts/config.local.sh`), for example
+`JOB_LAUNCHER="srun --gres=gpu:1"`; every script then uses it.
 
 ### 4. Evaluate
 
@@ -159,8 +163,9 @@ python -m exp.leaderboard                                                # resul
 - `--clips` takes a clip set of `data_provider/manifest.yaml` (`smoke`, `leaderboard`), `all`, or clip ids.
 - `--opt key=value` passes a setting to the backend; give such a variant its own `--tag` so it gets its own
   predictions, results and leaderboard row: `--tag mint_p02 --opt presence_threshold=0.2`.
-- `--job-cmd` wraps the backend's launcher, for example
-  `--job-cmd "srun --gres=gpu:1 backends/envs/mint/run_job.sh"`.
+- `--job-cmd` replaces the backend's launcher command, for example
+  `--job-cmd "srun --gres=gpu:1 backends/envs/mint/run_job.sh"`; the scripts build it from `JOB_LAUNCHER` in
+  `scripts/config.sh`.
 
 ### 5. Develop your own model
 
@@ -232,7 +237,9 @@ exp/
   leaderboard.py          summaries -> results/leaderboard.csv + the README tables
 utils/
   metrics.py  alignment.py  joints.py
-scripts/<dataset>/<backend>.sh   run + evaluate, one per pair
+scripts/
+  config.sh               data folder, default clip set, how jobs reach a GPU (config.local.sh: personal, not in git)
+  <dataset>/<backend>.sh  run + evaluate, one per pair
 results/                  leaderboard.csv (committed); per run <tag>/<dataset>/<clip set>.csv|json (local only)
 tests/                    unit tests (no data, no GPU); `pytest -m integration` for the data checks
 ```

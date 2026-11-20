@@ -15,8 +15,9 @@ backends/envs/<backend>/
 The upstream code of each method goes under `third_party/` as a submodule pinned to one commit, never edited; a
 method whose upstream we patch is vendored there with each patch as its own commit.
 
-`run.py` calls `run_job.sh` through the backend's adapter (`backends/<backend>.py`); `--job-cmd` wraps it, for
-example in `srun`.
+`run.py` calls `run_job.sh` through the backend's adapter (`backends/<backend>.py`) on the current machine;
+`--job-cmd` replaces that command, and `JOB_LAUNCHER` in `scripts/config.sh` prefixes it (`srun ...`, `docker run
+...`) for every script, so nothing here assumes a scheduler.
 
 ## MINT
 

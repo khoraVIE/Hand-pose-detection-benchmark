@@ -3,27 +3,31 @@ set -euo pipefail
 
 # mint.sh: run the MINT backend on EgoVerse aria clips, then score the predictions.
 #
-# Run it from the repo root, on a machine with a GPU, after building the MINT env (backends/envs/README.md) and
-# downloading EgoVerse (data_provider/README.md).
+# Run it from the repo root after building the MINT env (backends/envs/README.md) and downloading
+# EgoVerse (data_provider/README.md). The job runs on this machine's GPU unless scripts/config.sh (or
+# scripts/config.local.sh) sets JOB_LAUNCHER, e.g. an srun or docker prefix.
 #
 # Usage:
 #   bash scripts/egoverse_aria/mint.sh [--clips <set>] [--data-root <dir>] [--job-cmd <command>] [--dry-run]
 #
-# Arguments:
-#   --clips <set>        clip set of data_provider/manifest.yaml: smoke (default), leaderboard, all
-#   --data-root <dir>    folder the datasets were downloaded under (default: data)
-#   --job-cmd <command>  job command, to wrap the launcher, e.g. "srun --gres=gpu:1 backends/envs/mint/run_job.sh"
+# Arguments (each overrides scripts/config.sh):
+#   --clips <set>        clip set of data_provider/manifest.yaml: smoke, leaderboard, all, or clip ids
+#   --data-root <dir>    folder the datasets were downloaded under
+#   --job-cmd <command>  the whole job command, e.g. "srun --gres=gpu:1 backends/envs/mint/run_job.sh"
 #   --dry-run            print the commands instead of running them
 #   -h, --help           print this help
 #
 # Example:
 #   bash scripts/egoverse_aria/mint.sh --clips leaderboard
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../config.sh
+source "${SCRIPT_DIR}/../config.sh"
+
 BACKEND="mint"
 DATASET="egoverse_aria"
-CLIPS="smoke"
-DATA_ROOT="data"
-JOB_CMD=""
+LAUNCHER="backends/envs/${BACKEND}/run_job.sh"
+JOB_CMD="${JOB_LAUNCHER:+${JOB_LAUNCHER} ${LAUNCHER}}"
 DRY_RUN=0
 
 usage() {

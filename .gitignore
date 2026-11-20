@@ -11,3 +11,5 @@ __pycache__/
 .ipynb_checkpoints/
 # Per-run metrics (exp.evaluate); only the leaderboard is committed
 /results/*/
+# Personal run settings (scripts/config.sh)
+/scripts/config.local.sh
