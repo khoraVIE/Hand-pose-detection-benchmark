@@ -11,9 +11,9 @@ file:
 - a **dataset** (`data_provider/<name>.py`) turns its own storage into clips and ground truth,
 - everything else (`run.py`, the metrics, the leaderboard) only knows those two interfaces.
 
-> **Status: work in progress.** The skeleton, the pose format, the two datasets, the metrics and the MINT adapter
-> are in place and tested. The backend envs and the benchmark runs are not: every `TODO` below is a result still to
-> be produced. See [Roadmap](#roadmap).
+> **Status: work in progress.** The pose format, the two datasets, the metrics and the first backend (MINT) are in
+> place and tested. The other backends and the benchmark runs are not: every `TODO` below is a result still to be
+> produced. See [Roadmap](#roadmap).
 
 ## Leaderboard
 
@@ -52,8 +52,9 @@ How to read it:
   Definitions are under [Metrics](#metrics).
 - **Hands scored** is the share of frames where the ground truth has a hand and the method predicted one. A method
   that drops hard frames scores better on the frames it keeps, so read the error columns together with it.
-- **GPU-h / video-h** is wall time on one GPU per hour of video, on the GPU named in the last column. Runs share
-  cluster nodes with other work, so it is a cost estimate, not a controlled speed ranking.
+- **GPU-h / video-h** is wall time on one GPU per hour of video, on the GPU named in the last column. Each clip is
+  its own job, so it includes loading the model (which dominates on clips of a few seconds), and runs share
+  cluster nodes with other work: it is a cost estimate, not a controlled speed ranking.
 - On EgoDex, absolute hand positions are indicative only (see the caveat under [Metrics](#metrics)).
 
 ### Studies
@@ -81,7 +82,7 @@ Smaller questions answered on the way, each with its own table.
 
 | `--backend` | Hands | Camera | Metric scale from | Adapter | Env | Verified on a GPU |
 |---|---|---|---|---|---|---|
-| `mint` | MINT (hands and camera from one model) | MINT | the model | done | TODO | TODO |
+| `mint` | MINT (hands and camera from one model) | MINT | the model | done | done | done (H100) |
 | `hawor` | HaWoR, with WiLoR detection and motion infilling | masked DROID-SLAM | Metric3D | TODO | TODO | TODO |
 | `dynhamr` | HaMeR / WiLoR, then Dyn-HaMR optimisation | ViPE | ViPE | TODO | TODO | TODO |
 | `ace_vipe` | ACE-Ego-Hand | ViPE | ViPE | TODO | TODO | TODO |
@@ -110,8 +111,15 @@ pip install -r requirements.txt
 ```
 
 Each backend runs in its own env, built by its setup script under `backends/envs/<backend>/`
-([`backends/envs/README.md`](backends/envs/README.md)). `ffmpeg` must be on `PATH` for backends that need a
-resized video (MINT does).
+([`backends/envs/README.md`](backends/envs/README.md)). For MINT:
+
+```bash
+git submodule update --init third_party/wuji-ego-mint
+bash backends/envs/mint/setup_env.sh
+python backends/envs/mint/download_models.py --mano-source <folder with your MANO_LEFT.pkl and MANO_RIGHT.pkl>
+```
+
+`ffmpeg` must be on `PATH` for backends that need a resized video (MINT does).
 
 ### 2. Prepare data
 
@@ -130,11 +138,17 @@ See what a run would do, without data, env or GPU:
 python run.py --backend mint --dataset egodex --clips smoke --dry-run
 ```
 
-Then run it for real on a GPU machine (TODO: needs the MINT env, see [Roadmap](#roadmap)):
+Then run it for real (two short clips, a few minutes including the model load), and check the numbers against
+ours:
 
 ```bash
 bash scripts/egodex/mint.sh
+pytest -m integration
 ```
+
+The job runs on the GPU of the current machine. On a cluster or in a container, say how to reach a GPU once in
+[`scripts/config.sh`](scripts/config.sh) (or a personal, uncommitted `scripts/config.local.sh`), for example
+`JOB_LAUNCHER="srun --gres=gpu:1"`; every script then uses it.
 
 ### 4. Evaluate
 
@@ -149,8 +163,9 @@ python -m exp.leaderboard                                                # resul
 - `--clips` takes a clip set of `data_provider/manifest.yaml` (`smoke`, `leaderboard`), `all`, or clip ids.
 - `--opt key=value` passes a setting to the backend; give such a variant its own `--tag` so it gets its own
   predictions, results and leaderboard row: `--tag mint_p02 --opt presence_threshold=0.2`.
-- `--job-cmd` wraps the backend's launcher, for example
-  `--job-cmd "srun --gres=gpu:1 backends/envs/mint/run_job.sh"`.
+- `--job-cmd` replaces the backend's launcher command, for example
+  `--job-cmd "srun --gres=gpu:1 backends/envs/mint/run_job.sh"`; the scripts build it from `JOB_LAUNCHER` in
+  `scripts/config.sh`.
 
 ### 5. Develop your own model
 
@@ -210,7 +225,8 @@ backends/
   __init__.py             name -> class (the --backend flag)
   base.py                 Pose4DBackend (the interface) and JobBackend (stage the video, run a job, read its export)
   mint.py                 the reference backend
-  envs/                   per backend: env setup, weight download, job launcher (TODO)
+  envs/<backend>/         per backend: env setup, weight download, job launcher
+third_party/              the upstream methods, as submodules pinned to one commit
 data_provider/
   __init__.py             name -> class (the --dataset flag)
   base.py                 Clip, GroundTruth, Dataset (the interface)
@@ -221,8 +237,10 @@ exp/
   leaderboard.py          summaries -> results/leaderboard.csv + the README tables
 utils/
   metrics.py  alignment.py  joints.py
-scripts/<dataset>/<backend>.sh   run + evaluate, one per pair
-results/                  leaderboard.csv, and per run <tag>/<dataset>/<clip set>.csv|json
+scripts/
+  config.sh               data folder, default clip set, how jobs reach a GPU (config.local.sh: personal, not in git)
+  <dataset>/<backend>.sh  run + evaluate, one per pair
+results/                  leaderboard.csv (committed); per run <tag>/<dataset>/<clip set>.csv|json (local only)
 tests/                    unit tests (no data, no GPU); `pytest -m integration` for the data checks
 ```
 
@@ -236,7 +254,7 @@ Not in git: `data/` (datasets, weights, envs) and `out/` (predictions, job files
 | Datasets: EgoDex, EgoVerse aria, smoke clip sets | done |
 | Metrics, checked against our earlier MINT evaluation on the EgoDex smoke clips | done |
 | MINT: adapter | done |
-| MINT: env, weights, job (`backends/envs/mint/`), upstream as a pinned submodule | TODO |
+| MINT: env, weights, job (`backends/envs/mint/`), upstream as a pinned submodule; quick test run on an H100 | done |
 | HaWoR, ACE-Ego-Hand (three camera variants), Dyn-HaMR: adapters and envs | TODO |
 | The `leaderboard` clip sets | TODO |
 | Leaderboard runs, all methods on the same clips | TODO |
