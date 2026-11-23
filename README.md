@@ -27,8 +27,8 @@ edit them by hand.
 
 | Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
 |---|---|---|---|---|---|---|---|---|---|
-| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 20 | 10.4 | 22.1 | 0.69 | 0.006 | 0.990 | 3.37 | NVIDIA H100 80GB HBM3 |
-| `hawor` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 20 | **10.4** 🏆 | **22.1** 🏆 | 0.69 | **0.006** 🏆 | 0.990 | 3.37 | NVIDIA H100 80GB HBM3 |
+| `hawor` | `v1-66c7d41-fill0p3` | 19 | 11.5 | 24.5 | **0.46** 🏆 | 0.010 | **1.000** 🏆 | 13.52 | NVIDIA A100-SXM4-40GB |
 | `dynhamr` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 | `ace_vipe` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 | `ace_hawor` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
@@ -38,13 +38,19 @@ edit them by hand.
 
 | Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
 |---|---|---|---|---|---|---|---|---|---|
-| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 5 | 8.8 | 22.3 | 14.23 | 0.033 | 0.967 | 2.29 | NVIDIA H100 80GB HBM3 |
-| `hawor` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 5 | **8.8** 🏆 | **22.3** 🏆 | 14.23 | 0.033 | **0.967** 🏆 | 2.29 | NVIDIA H100 80GB HBM3 |
+| `hawor` | `v1-66c7d41-fill0p3` | 5 | 11.9 | 44.7 | **10.99** 🏆 | **0.029** 🏆 | 0.950 | 5.81 | NVIDIA A100-SXM4-40GB |
 | `dynhamr` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 | `ace_vipe` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 | `ace_hawor` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 | `ace_lingbot` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- leaderboard:end -->
+
+The same numbers as pictures, with every clip behind each mean (`python -m exp.figures`):
+
+![Leaderboard on EgoDex](results/figures/leaderboard_egodex.png)
+
+![Leaderboard on EgoVerse aria](results/figures/leaderboard_egoverse_aria.png)
 
 **How much data is behind these numbers.** The leaderboard sets are small for now, so read the table as a first
 result, not a verdict. They are fixed in [`data_provider/manifest.yaml`](data_provider/manifest.yaml) and will be
@@ -65,6 +71,10 @@ How to read it:
   its own job, so it includes loading the model (which dominates on clips of a few seconds), and runs share
   cluster nodes with other work: it is a cost estimate, not a controlled speed ranking.
 - On EgoDex, absolute hand positions are indicative only (see the caveat under [Metrics](#metrics)).
+- `hawor` scores 19 of the 20 EgoDex clips: on `egodex-test-play_piano-ep000` the camera barely moves, DROID-SLAM
+  keeps too few keyframes and its final bundle adjustment fails (upstream behaviour, the job reports the failure).
+  On 2 of the 5 aria clips its SLAM loses the camera (rotation error above 20°, path length twice the truth), which
+  is what the aria camera columns average over; the hands are scored on every clip.
 
 ### Studies
 
@@ -72,17 +82,18 @@ Smaller questions answered on the way, each with its own table, kept per backend
 (`studies.md`, or a notebook when the study has code):
 
 - [`results/mint/studies.md`](results/mint/studies.md): the presence threshold, the focal correction.
+- [`results/hawor/studies.md`](results/hawor/studies.md): the infilled frames, the SLAM keyframe buffer.
 
 ## Methods
 
 | `--backend` | Hands | Camera | Metric scale from | Adapter | Env | Verified on a GPU |
 |---|---|---|---|---|---|---|
-| `mint` | MINT (hands and camera from one model) | MINT | the model | done | done | done (H100) |
-| `hawor` | HaWoR, with WiLoR detection and motion infilling | masked DROID-SLAM | Metric3D | TODO | TODO | TODO |
-| `dynhamr` | HaMeR / WiLoR, then Dyn-HaMR optimisation | ViPE | ViPE | TODO | TODO | TODO |
-| `ace_vipe` | ACE-Ego-Hand | ViPE | ViPE | TODO | TODO | TODO |
-| `ace_hawor` | ACE-Ego-Hand | HaWoR's DROID-SLAM camera stage | Metric3D | TODO | TODO | TODO |
-| `ace_lingbot` | ACE-Ego-Hand | LingBot-Map | sparse Metric3D depth alignment | TODO | TODO | TODO |
+| `mint` | MINT (hands and camera from one model) | MINT | the model | ✅ | ✅ | ✅ H100 |
+| `hawor` | HaWoR, with WiLoR detection and motion infilling | masked DROID-SLAM | Metric3D | ✅ | ✅ | ✅ A100 |
+| `dynhamr` | HaMeR / WiLoR, then Dyn-HaMR optimisation | ViPE | ViPE | ⬜ | ⬜ | ⬜ |
+| `ace_vipe` | ACE-Ego-Hand | ViPE | ViPE | ⬜ | ⬜ | ⬜ |
+| `ace_hawor` | ACE-Ego-Hand | HaWoR's DROID-SLAM camera stage | Metric3D | ⬜ | ⬜ | ⬜ |
+| `ace_lingbot` | ACE-Ego-Hand | LingBot-Map | sparse Metric3D depth alignment | ⬜ | ⬜ | ⬜ |
 
 Upstream repos and pinned commits are in [`backends/envs/README.md`](backends/envs/README.md).
 
@@ -246,19 +257,20 @@ Not in git: `data/` (datasets, weights, envs) and `out/` (predictions, job files
 
 | Step | State |
 |---|---|
-| Skeleton: pose format, backend and dataset interfaces, `run.py --dry-run` | done |
-| Datasets: EgoDex, EgoVerse aria, smoke clip sets | done |
-| Metrics, checked against our earlier MINT evaluation on the EgoDex smoke clips | done |
-| MINT: adapter | done |
-| MINT: env, weights, job (`backends/envs/mint/`), upstream as a pinned submodule; quick test run on an H100 | done |
-| HaWoR, ACE-Ego-Hand (three camera variants), Dyn-HaMR: adapters and envs | TODO |
-| The `leaderboard` clip sets (first version: 20 EgoDex episodes, 5 aria episodes) | done |
-| Leaderboard runs: MINT | done |
-| Leaderboard runs: the other methods, on the same clips | TODO |
-| Larger `leaderboard` sets (more episodes, more tasks, more aria recordings) | TODO |
-| Studies: MINT presence threshold, MINT focal correction | TODO |
-| `tutorial/` notebooks: read the results, add your own backend, MINT tuning | TODO |
-| Licence, and a licence table for the upstream methods | TODO |
+| Skeleton: pose format, backend and dataset interfaces, `run.py --dry-run` | ✅ done |
+| Datasets: EgoDex, EgoVerse aria, smoke clip sets | ✅ done |
+| Metrics, checked against our earlier MINT evaluation on the EgoDex smoke clips | ✅ done |
+| MINT: adapter | ✅ done |
+| MINT: env, weights, job (`backends/envs/mint/`), upstream as a pinned submodule; quick test run on an H100 | ✅ done |
+| HaWoR: adapter, env, weights, job (`backends/envs/hawor/`), upstream as a pinned submodule; smoke run on an A100 | ✅ done |
+| ACE-Ego-Hand (three camera variants), Dyn-HaMR: adapters and envs | ⬜ todo |
+| The `leaderboard` clip sets (first version: 20 EgoDex episodes, 5 aria episodes) | ✅ done |
+| Leaderboard runs: MINT, HaWoR | ✅ done |
+| Leaderboard runs: the other methods, on the same clips | ⬜ todo |
+| Larger `leaderboard` sets (more episodes, more tasks, more aria recordings) | ⬜ todo |
+| Studies: MINT presence threshold, MINT focal correction, HaWoR infilled frames, HaWoR SLAM buffer | ⬜ todo |
+| `tutorial/` notebooks: read the results, add your own backend, MINT tuning | ⬜ todo |
+| Licence, and a licence table for the upstream methods | ⬜ todo |
 
 ## References
 
