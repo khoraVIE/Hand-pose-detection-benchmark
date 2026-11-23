@@ -46,12 +46,6 @@ edit them by hand.
 | `ace_lingbot` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- leaderboard:end -->
 
-The same numbers as pictures, with every clip behind each mean (`python -m exp.figures`):
-
-![Leaderboard on EgoDex](results/figures/leaderboard_egodex.png)
-
-![Leaderboard on EgoVerse aria](results/figures/leaderboard_egoverse_aria.png)
-
 **How much data is behind these numbers.** The leaderboard sets are small for now, so read the table as a first
 result, not a verdict. They are fixed in [`data_provider/manifest.yaml`](data_provider/manifest.yaml) and will be
 extended; every method is run on the same clips, and a change to a set resets every row.
