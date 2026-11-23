@@ -291,7 +291,13 @@ The methods, components and datasets this study compares:
 
 ## Contact
 
-@mhngu23
+If you have any questions or suggestions, feel free to contact our maintenance team:
+
+Current:
+
+Minh Hoang Nguyen (Ph.D., minhhoangnguyen0911@gmail.com)
+
+Or describe it in Issues.
 
 ## Acknowledgement
 
