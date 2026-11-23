@@ -299,13 +299,9 @@ The methods, components and datasets this study compares:
 - **MANO** — Romero, Tzionas, Black, *Embodied Hands: Modeling and Capturing Hands and Bodies Together*,
   SIGGRAPH Asia 2017. [mano.is.tue.mpg.de](https://mano.is.tue.mpg.de/)
 
-## Citation
-
-TODO
-
 ## Contact
 
-TODO
+@mhngu23
 
 ## Acknowledgement
 
@@ -314,4 +310,3 @@ This study stands on the work of the methods and datasets it compares:
 [Dyn-HaMR](https://github.com/ZhengdiYu/Dyn-HaMR), [ACE-Ego-Hand](https://github.com/ggxxii/ACE-Ego-Hand),
 [ViPE](https://github.com/nv-tlabs/vipe), [LingBot-Map](https://github.com/robbyant/lingbot-map),
 [EgoDex](https://github.com/apple-aiml-research/ml-egodex) and [EgoVerse](https://github.com/GaTech-RL2/EgoVerse).
-The repo layout follows [Time-Series-Library](https://github.com/thuml/Time-Series-Library).
