@@ -13,3 +13,5 @@ __pycache__/
 /results/*/*/
 # Personal run settings (scripts/config.sh)
 /scripts/config.local.sh
+# Local working notes, never committed
+/HANDOFF.md
