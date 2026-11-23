@@ -46,6 +46,15 @@ edit them by hand.
 | `ace_lingbot` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- leaderboard:end -->
 
+**How much data is behind these numbers.** The leaderboard sets are small for now, so read the table as a first
+result, not a verdict. They are fixed in [`data_provider/manifest.yaml`](data_provider/manifest.yaml) and will be
+extended; every method is run on the same clips, and a change to a set resets every row.
+
+| Dataset | Leaderboard set | Frames | Video | Drawn from |
+|---|---|---|---|---|
+| `egodex` | 20 test episodes, the first episode of one task in every 2.6 of the 52 tasks (sorted) | 9,218 | 5.1 min | 1,089 test episodes downloaded (the test split is larger) |
+| `egoverse_aria` | 5 episodes, every 10th by date | 20,713 | 11.5 min | 50 Project Aria episodes downloaded |
+
 How to read it:
 
 - **PA-MPJPE** is hand shape only; **RA-MPJPE** adds hand orientation; the camera columns compare trajectories.
@@ -59,24 +68,10 @@ How to read it:
 
 ### Studies
 
-Smaller questions answered on the way, each with its own table.
+Smaller questions answered on the way, each with its own table, kept per backend under `results/<backend>/`
+(`studies.md`, or a notebook when the study has code):
 
-**MINT presence threshold** (a hand is kept on a frame when the model's presence score is at least the threshold;
-`--opt presence_threshold=<t>`):
-
-| Threshold | Dataset | Clips | PA-MPJPE mm | RA-MPJPE mm | Hands scored | Hand detection mAP |
-|---|---|---|---|---|---|---|
-| 0.2 | TODO | TODO | TODO | TODO | TODO | TODO |
-| 0.5 | TODO | TODO | TODO | TODO | TODO | TODO |
-| 0.6 (default) | TODO | TODO | TODO | TODO | TODO | TODO |
-
-**MINT focal correction** (use the clip's calibrated focal length instead of the predicted one;
-`--opt focal_correction=true`):
-
-| Setting | Dataset | Clips | Camera-space MPJPE mm | PA-MPJPE mm | Clips improved / regressed |
-|---|---|---|---|---|---|
-| off (default) | TODO | TODO | TODO | TODO | – |
-| on | TODO | TODO | TODO | TODO | TODO |
+- [`results/mint/studies.md`](results/mint/studies.md): the presence threshold, the focal correction.
 
 ## Methods
 
@@ -240,7 +235,8 @@ utils/
 scripts/
   config.sh               data folder, default clip set, how jobs reach a GPU (config.local.sh: personal, not in git)
   <dataset>/<backend>.sh  run + evaluate, one per pair
-results/                  leaderboard.csv (committed); per run <tag>/<dataset>/<clip set>.csv|json (local only)
+results/                  leaderboard.csv and <backend>/studies.md (committed);
+                          per run <tag>/<dataset>/<clip set>.csv|json (local only)
 tests/                    unit tests (no data, no GPU); `pytest -m integration` for the data checks
 ```
 
@@ -256,11 +252,40 @@ Not in git: `data/` (datasets, weights, envs) and `out/` (predictions, job files
 | MINT: adapter | done |
 | MINT: env, weights, job (`backends/envs/mint/`), upstream as a pinned submodule; quick test run on an H100 | done |
 | HaWoR, ACE-Ego-Hand (three camera variants), Dyn-HaMR: adapters and envs | TODO |
-| The `leaderboard` clip sets | TODO |
-| Leaderboard runs, all methods on the same clips | TODO |
+| The `leaderboard` clip sets (first version: 20 EgoDex episodes, 5 aria episodes) | done |
+| Leaderboard runs: MINT | done |
+| Leaderboard runs: the other methods, on the same clips | TODO |
+| Larger `leaderboard` sets (more episodes, more tasks, more aria recordings) | TODO |
 | Studies: MINT presence threshold, MINT focal correction | TODO |
 | `tutorial/` notebooks: read the results, add your own backend, MINT tuning | TODO |
 | Licence, and a licence table for the upstream methods | TODO |
+
+## References
+
+The methods, components and datasets this study compares:
+
+- **MINT** — Zhu et al., *MINT: A Unified Model for World-Space Camera and Hand Motion Estimation from Scalable
+  Egocentric Pipeline Supervision*, 2026. [arXiv:2609.04958](https://arxiv.org/abs/2609.04958) ·
+  [code](https://github.com/wuji-technology/wuji-ego-mint)
+- **HaWoR** — Zhang, Deng, Ma, Potamias, *HaWoR: World-Space Hand Motion Reconstruction from Egocentric Videos*,
+  CVPR 2025. [arXiv:2501.02973](https://arxiv.org/abs/2501.02973) · [code](https://github.com/ThunderVVV/HaWoR)
+- **Dyn-HaMR** — Yu, Zafeiriou, Birdal, *Dyn-HaMR: Recovering 4D Interacting Hand Motion from a Dynamic Camera*,
+  CVPR 2025. [arXiv:2412.12861](https://arxiv.org/abs/2412.12861) · [code](https://github.com/ZhengdiYu/Dyn-HaMR)
+- **ACE-Ego-Hand** — *ACE-Ego-Hand: Repurposing Video Diffusion Models for Occlusion-Robust Egocentric 3D Hand
+  Motion Recovery*, 2026. [arXiv:2608.20308](https://arxiv.org/abs/2608.20308) ·
+  [code](https://github.com/ggxxii/ACE-Ego-Hand)
+- **ViPE** — Huang et al., *ViPE: Video Pose Engine for 3D Geometric Perception*, 2025.
+  [arXiv:2508.10934](https://arxiv.org/abs/2508.10934) · [code](https://github.com/nv-tlabs/vipe)
+- **LingBot-Map** — Robbyant Team, *LingBot-Map: Geometric Context Transformer for Streaming 3D Reconstruction*,
+  2026. [arXiv:2604.14141](https://arxiv.org/abs/2604.14141) · [code](https://github.com/Robbyant/lingbot-map)
+- **EgoDex** — Hoque, Huang, Yoon, Sivapurapu, Zhang, *EgoDex: Learning Dexterous Manipulation from Large-Scale
+  Egocentric Video*, ICLR 2026. [arXiv:2505.11709](https://arxiv.org/abs/2505.11709) ·
+  [data](https://github.com/apple/ml-egodex)
+- **EgoVerse** — Punamiya, Kareer et al., *EgoVerse: An Egocentric Human Dataset for Robot Learning from Around
+  the World*, RSS 2026. [arXiv:2604.07607](https://arxiv.org/abs/2604.07607) ·
+  [code](https://github.com/GaTech-RL2/EgoVerse)
+- **MANO** — Romero, Tzionas, Black, *Embodied Hands: Modeling and Capturing Hands and Bodies Together*,
+  SIGGRAPH Asia 2017. [mano.is.tue.mpg.de](https://mano.is.tue.mpg.de/)
 
 ## Citation
 
