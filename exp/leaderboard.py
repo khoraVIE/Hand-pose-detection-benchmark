@@ -5,7 +5,9 @@
 
 One table per dataset, one row per method of the study (backends.STUDY) plus any other run tag that has a
 `results/<tag>/<dataset>/leaderboard.json` (written by `python -m exp.evaluate --clips leaderboard`). A method
-without that summary keeps a TODO row, so the tables show what is still to run.
+without that summary keeps a TODO row, so the tables show what is still to run. Once two methods have results on a
+dataset, the best value of every metric column is marked (bold, with a trophy). The figures next to the tables
+come from `python -m exp.figures`.
 """
 
 import argparse
@@ -27,6 +29,25 @@ COLUMNS = {
     "cam_rpe_1s_m": ("Cam RPE 1 s m", 3),
     "hand_frames_scored": ("Hands scored", 3),
 }
+HIGHER_IS_BETTER = {"hand_frames_scored"}
+BEST = "🏆"
+
+
+def mark_best(rows: list[dict]) -> dict[tuple[str, str], str]:
+    """(tag, metric) -> the cell text, with the best value of each metric column marked when two or more methods
+    compete on the dataset (a single result is not a winner)."""
+    cells = {(row["tag"], name): row[name] for row in rows for name in COLUMNS}
+    if sum(1 for row in rows if row["n_clips"]) < 2:
+        return cells
+    for name in COLUMNS:
+        scored = [(float(row[name]), row["tag"]) for row in rows if row[name]]
+        if len(scored) < 2:
+            continue
+        best = max(scored)[0] if name in HIGHER_IS_BETTER else min(scored)[0]
+        for value, tag in scored:
+            if value == best:
+                cells[(tag, name)] = f"**{cells[(tag, name)]}** {BEST}"
+    return cells
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -59,8 +80,14 @@ def main(argv: list[str] | None = None) -> int:
                 if summary["gpu_h_per_video_h"] is not None:
                     row.update(gpu_h_per_video_h=f"{summary['gpu_h_per_video_h']:.2f}", gpu=" + ".join(summary["gpu"]))
             rows.append(row)
+        marked = mark_best([row for row in rows if row["dataset"] == dataset])
+        for row in rows:
+            if row["dataset"] != dataset:
+                continue
             version = f"`{row['version']}`" if row["version"] else "TODO"
-            cells = [f"`{tag}`", version, *(row[name] or "TODO" for name in list(row)[3:])]
+            cells = [f"`{row['tag']}`", version, row["n_clips"] or "TODO"]
+            cells += [marked[(row["tag"], name)] or "TODO" for name in COLUMNS]
+            cells += [row["gpu_h_per_video_h"] or "TODO", row["gpu"] or "TODO"]
             lines.append("| " + " | ".join(cells) + " |")
         tables.append("\n".join(lines))
 

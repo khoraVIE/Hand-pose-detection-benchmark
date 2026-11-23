@@ -1,3 +1,6 @@
 [submodule "third_party/wuji-ego-mint"]
 	path = third_party/wuji-ego-mint
 	url = https://github.com/wuji-technology/wuji-ego-mint.git
+[submodule "third_party/HaWoR"]
+	path = third_party/HaWoR
+	url = https://github.com/ThunderVVV/HaWoR.git

@@ -36,12 +36,31 @@ cameras, the smooth hand mode, on a 518x378 copy of the clip. It refuses to run 
 (checked with `git`, which the job machine needs on its PATH) or the checkpoint's checksum differs, so a result's
 version tag always means the same model.
 
+## HaWoR
+
+```bash
+git submodule update --init --recursive third_party/HaWoR
+bash backends/envs/hawor/setup_env.sh                                  # env -> data/envs/hawor (about 6 GB, 30-40 min)
+python backends/envs/hawor/download_models.py --mano-source <folder>   # weights -> data/models/hawor (5.4 GB)
+```
+
+`setup_env.sh` compiles two CUDA extensions, pytorch3d and HaWoR's masked DROID-SLAM, so it needs a CUDA 11
+toolkit with `nvcc` (`CUDA_HOME`, default `/usr/local/cuda`) and a C++ compiler; DROID-SLAM is built from a copy
+of the pinned source so the submodule stays clean, for sm 8.0 (A100) plus PTX that an H100 compiles at first
+load. `--mano-source` is the same folder as for MINT (plain-NumPy MANO pickles): one copy serves both.
+
+The job runs the pinned upstream's demo pipeline unchanged, at the clip's own size and with its focal length:
+frames to JPEGs, WiLoR detection and tracking, HaWoR on 16-frame windows, masked DROID-SLAM over every frame
+with Metric3D for the metric scale, then the infiller for the frames the model did not see. The weights live in
+`data/models/hawor` in upstream's own layout, which is the job's working directory. Like MINT, it refuses to run
+if the submodule is not at its pin or any weight's checksum differs.
+
 ## Status
 
 | Backend | Upstream | Pin | Env folder | Notes |
 |---|---|---|---|---|
 | `mint` | [wuji-technology/wuji-ego-mint](https://github.com/wuji-technology/wuji-ego-mint) | `1bd21e4` | [`mint/`](mint/) | Python 3.10, torch 2.8.0 + CUDA 12.8; a GPU with 24 GB; needs your own MANO files |
-| `hawor` | [ThunderVVV/HaWoR](https://github.com/ThunderVVV/HaWoR) | TODO | TODO | |
+| `hawor` | [ThunderVVV/HaWoR](https://github.com/ThunderVVV/HaWoR) | `66c7d41` | [`hawor/`](hawor/) | Python 3.10, torch 2.0.1 + CUDA 11.8, two compiled CUDA extensions; a GPU with 24 GB and about 40 GB of RAM for a 4,000-frame clip; needs your own MANO files |
 | `dynhamr` | [ZhengdiYu/Dyn-HaMR](https://github.com/ZhengdiYu/Dyn-HaMR) + [nv-tlabs/vipe](https://github.com/nv-tlabs/vipe) | TODO | TODO | vendored with patches |
 | `ace_vipe` | [ggxxii/ACE-Ego-Hand](https://github.com/ggxxii/ACE-Ego-Hand) + [aigc-apps/VideoX-Fun](https://github.com/aigc-apps/VideoX-Fun) + ViPE | `59da83b`, `6f3fb60` | TODO | the three `ace_*` backends share one hand stage |
 | `ace_hawor` | ACE-Ego-Hand + HaWoR's camera stage | `59da83b` | TODO | |

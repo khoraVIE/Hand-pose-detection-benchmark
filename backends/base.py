@@ -57,6 +57,9 @@ class JobBackend(Pose4DBackend):
 
     default_cmd: ClassVar[str]  # the job launcher, relative to the repo root
     staged_size: ClassVar[tuple[int, int] | None] = None  # (width, height) the job needs, None = the clip's size
+    # The job folder's name when the version also carries read-time settings (so a result read two ways shares
+    # one job); None = the version.
+    recipe: str | None = None
 
     def __init__(self, cmd: str | None = None) -> None:
         """Input: the job command prefix. Default: this backend's launcher under backends/envs/; wrap it to run
@@ -72,8 +75,8 @@ class JobBackend(Pose4DBackend):
         return []
 
     def paths(self, work_dir: Path) -> tuple[Path, Path, Path]:
-        """The job folder for this backend version, its staged video and its result folder."""
-        work = work_dir / f"{self.name}-{self.version}"
+        """The job folder for this backend's job recipe (or version), its staged video and its result folder."""
+        work = work_dir / f"{self.name}-{self.recipe or self.version}"
         return work, work / "input.mp4", work / "result"
 
     def plan(self, work_dir: Path) -> str:

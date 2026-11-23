@@ -6,6 +6,8 @@ pyarrow>=15     # EgoDex (LeRobot parquet)
 zarr>=3         # EgoVerse (zarr v3 episodes)
 av>=13          # PyAV: video decoding and staging, FFmpeg bundled in the wheel
 
+matplotlib>=3.8  # the leaderboard figures (exp/figures.py)
+
 # Development
 pytest>=8
 ruff>=0.6
