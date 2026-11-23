@@ -62,13 +62,9 @@ How to read it:
 - **Hands scored** is the share of frames where the ground truth has a hand and the method predicted one. A method
   that drops hard frames scores better on the frames it keeps, so read the error columns together with it.
 - **GPU-h / video-h** is wall time on one GPU per hour of video, on the GPU named in the last column. Each clip is
-  its own job, so it includes loading the model (which dominates on clips of a few seconds), and runs share
-  cluster nodes with other work: it is a cost estimate, not a controlled speed ranking.
+  its own job, so it includes loading the model (which dominates on clips of a few seconds).
 - On EgoDex, absolute hand positions are indicative only (see the caveat under [Metrics](#metrics)).
-- `hawor` scores 19 of the 20 EgoDex clips: on `egodex-test-play_piano-ep000` the camera barely moves, DROID-SLAM
-  keeps too few keyframes and its final bundle adjustment fails (upstream behaviour, the job reports the failure).
-  On 2 of the 5 aria clips its SLAM loses the camera (rotation error above 20°, path length twice the truth), which
-  is what the aria camera columns average over; the hands are scored on every clip.
+
 
 ### Studies
 
