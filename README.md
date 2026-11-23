@@ -1,4 +1,4 @@
-# Khora Pose Detection Research
+# Hand Pose Detection Benchmark
 
 A study of **egocentric hand and camera pose estimation**: given a first-person video, where is the camera and
 where are both hands, in 3D, on every frame?
