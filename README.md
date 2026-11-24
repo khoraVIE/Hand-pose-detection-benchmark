@@ -1,4 +1,4 @@
-# Khora Pose Detection Research
+# Hand Pose Detection Benchmark
 
 A study of **egocentric hand and camera pose estimation**: given a first-person video, where is the camera and
 where are both hands, in 3D, on every frame?
@@ -45,12 +45,6 @@ edit them by hand.
 | `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 5 | 9.8 | 23.0 | **0.93** 🏆 | 0.026 | 0.938 | 5.78 | NVIDIA A100-SXM4-40GB |
 <!-- leaderboard:end -->
 
-The same numbers as pictures, with every clip behind each mean (`python -m exp.figures`):
-
-![Leaderboard on EgoDex](results/figures/leaderboard_egodex.png)
-
-![Leaderboard on EgoVerse aria](results/figures/leaderboard_egoverse_aria.png)
-
 **How much data is behind these numbers.** The leaderboard sets are small for now, so read the table as a first
 result, not a verdict. They are fixed in [`data_provider/manifest.yaml`](data_provider/manifest.yaml) and will be
 extended; every method is run on the same clips, and a change to a set resets every row.
@@ -67,30 +61,8 @@ How to read it:
 - **Hands scored** is the share of frames where the ground truth has a hand and the method predicted one. A method
   that drops hard frames scores better on the frames it keeps, so read the error columns together with it.
 - **GPU-h / video-h** is wall time on one GPU per hour of video, on the GPU named in the last column. Each clip is
-  its own job, so it includes loading the model (which dominates on clips of a few seconds), and runs share
-  cluster nodes with other work: it is a cost estimate, not a controlled speed ranking.
+  its own job, so it includes loading the model (which dominates on clips of a few seconds).
 - On EgoDex, absolute hand positions are indicative only (see the caveat under [Metrics](#metrics)).
-- `hawor` scores 19 of the 20 EgoDex clips: on `egodex-test-play_piano-ep000` the camera barely moves, DROID-SLAM
-  keeps too few keyframes and its final bundle adjustment fails (upstream behaviour, the job reports the failure).
-  On 2 of the 5 aria clips its SLAM loses the camera (rotation error above 20°, path length twice the truth), which
-  is what the aria camera columns average over; the hands are scored on every clip.
-- The three `ace_*` rows share one hand stage (ACE-Ego-Hand, camera-space hands) and differ only in the camera that
-  puts them in the world, so their PA-MPJPE and RA-MPJPE are the same by construction and the camera columns compare
-  the camera stages: ViPE, HaWoR's masked DROID-SLAM (`ace_hawor` fails on the piano clip with it) and LingBot-Map.
-  Their GPU cost counts only what each run computed: a clip's hand stage is paid once, by whichever `ace_*` run came
-  first (about 25 frames per second plus 80 s of model loading per clip on an A100), and HaWoR's camera is paid by
-  the `hawor` row. ACE-Ego-Hand's absolute placement is the best of the study on aria (camera-space MPJPE 59 mm,
-  detection mAP 0.76) and the worst on EgoDex (223 mm, mAP 0.01): there its hands sit far too deep, although they
-  project onto the model's own 2D predictions, so this is the model's reading of the Vision Pro footage (wide field
-  of view, hands at the bottom edge of the frame), not a conversion error. The per-method studies hold the numbers.
-- On aria, ViPE (`ace_vipe`) loses the camera on one clip (`2025-11-16-04-55-00`: rotation error 82°, path three
-  times the truth), which the camera columns average over; LingBot-Map (`ace_lingbot`) keeps every aria clip under
-  2° and is the only camera stage that works on the piano clip.
-- `dynhamr` optimises a global scale on ViPE's camera translation together with the hands; that scale comes out
-  negative on 10 of the 20 EgoDex clips and 2 of the 5 aria clips (the camera path flips, which the RPE column shows
-  against `ace_vipe`, the same camera unscaled), and the optimisation diverges on one aria clip (hands 1.7 m off,
-  RA-MPJPE 82 mm) that dominates its aria RA-MPJPE. Its cost is the per-clip optimisation (300 L-BFGS iterations over
-  the whole clip), not the per-frame model.
 
 ### Studies
 
@@ -327,13 +299,15 @@ The methods, components and datasets this study compares:
 - **MANO** — Romero, Tzionas, Black, *Embodied Hands: Modeling and Capturing Hands and Bodies Together*,
   SIGGRAPH Asia 2017. [mano.is.tue.mpg.de](https://mano.is.tue.mpg.de/)
 
-## Citation
-
-TODO
-
 ## Contact
 
-TODO
+If you have any questions or suggestions, feel free to contact our maintenance team:
+
+Current:
+
+Minh Hoang Nguyen (Ph.D., minhhoangnguyen0911@gmail.com)
+
+Or describe it in Issues.
 
 ## Acknowledgement
 
@@ -342,4 +316,3 @@ This study stands on the work of the methods and datasets it compares:
 [Dyn-HaMR](https://github.com/ZhengdiYu/Dyn-HaMR), [ACE-Ego-Hand](https://github.com/ggxxii/ACE-Ego-Hand),
 [ViPE](https://github.com/nv-tlabs/vipe), [LingBot-Map](https://github.com/robbyant/lingbot-map),
 [EgoDex](https://github.com/apple-aiml-research/ml-egodex) and [EgoVerse](https://github.com/GaTech-RL2/EgoVerse).
-The repo layout follows [Time-Series-Library](https://github.com/thuml/Time-Series-Library).
