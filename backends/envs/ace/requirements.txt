@@ -1,0 +1,25 @@
+# Inference dependencies of ACE-Ego-Hand (third_party/ACE-Ego-Hand/requirements.txt, its pins) plus what the
+# Wan backbone path of VideoX-Fun (third_party/VideoX-Fun) imports at module load and ACE does not list.
+# torch and torchvision are installed by setup_env.sh (CUDA build).
+numpy==1.24.4
+opencv-python==4.11.0.86
+omegaconf==2.3.0
+diffusers==0.36.0
+transformers==4.57.3
+accelerate==1.12.0
+safetensors==0.4.5
+einops==0.8.1
+peft==0.18.1
+smplx==0.1.28
+PyYAML==6.0.2
+# VideoX-Fun's models package imports every model family it ships, audio ones included.
+librosa==0.11.0
+imageio==2.37.0
+imageio-ffmpeg==0.6.0
+pillow==11.3.0
+tqdm==4.67.1
+requests==2.32.5
+scipy==1.15.3
+sentencepiece==0.2.1
+protobuf==6.33.1
+setuptools==75.8.0  # triton (shipped with torch) imports it at load

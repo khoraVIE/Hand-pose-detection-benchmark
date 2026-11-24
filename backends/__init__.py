@@ -3,11 +3,14 @@
 To add one, write `backends/<name>.py` (start from backends/mint.py) and add its class to BACKENDS.
 """
 
+from backends.ace import AceHaworBackend, AceLingbotBackend, AceVipeBackend
 from backends.base import JobBackend, Pose4DBackend
 from backends.hawor import HaworBackend
 from backends.mint import MintBackend
 
-BACKENDS: dict[str, type[Pose4DBackend]] = {cls.name: cls for cls in (MintBackend, HaworBackend)}
+BACKENDS: dict[str, type[Pose4DBackend]] = {
+    cls.name: cls for cls in (MintBackend, HaworBackend, AceVipeBackend, AceHaworBackend, AceLingbotBackend)
+}
 
 # Every method of the study, in leaderboard order. A name moves into BACKENDS when its adapter and env are ported
 # (the status table in README.md); until then its leaderboard rows read TODO.

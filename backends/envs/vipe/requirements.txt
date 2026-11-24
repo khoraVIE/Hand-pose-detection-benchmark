@@ -1,0 +1,27 @@
+# Runtime dependencies of ViPE (third_party/vipe/pyproject.toml, its constraints) except gtsam-develop: the exact
+# pre-release upstream pins was withdrawn from PyPI, and only the long-sequence pose graph (pipeline
+# pose_only_long, not used here) imports it. torch and torchvision are installed by setup_env.sh (CUDA build).
+click
+einops
+gdown
+huggingface_hub
+hydra-core
+imageio[ffmpeg]
+kornia
+matplotlib
+ninja
+numpy
+omegaconf
+opencv-python<5
+OpenEXR<3.3.0
+pydantic>=2,<3
+pillow
+python-pycg
+ray
+rerun-sdk
+safetensors
+scipy
+timm
+tqdm
+transformers>=4,<5
+viser
