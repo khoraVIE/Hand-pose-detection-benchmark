@@ -26,23 +26,23 @@ edit them by hand.
 
 | Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
 |---|---|---|---|---|---|---|---|---|---|
-| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 20 | **10.4** 🏆 | **22.1** 🏆 | 0.69 | **0.006** 🏆 | 0.990 | 3.37 | NVIDIA H100 80GB HBM3 |
-| `hawor` | `v1-66c7d41-fill0p3` | 19 | 11.5 | 24.5 | **0.46** 🏆 | 0.010 | **1.000** 🏆 | 13.52 | NVIDIA A100-SXM4-40GB |
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 20 | **10.4** 🏆 | 22.1 | 0.69 | **0.006** 🏆 | 0.990 | 3.37 | NVIDIA H100 80GB HBM3 |
+| `hawor` | `v1-66c7d41-fill0p3` | 19 | 11.5 | 24.5 | 0.46 | 0.010 | **1.000** 🏆 | 13.52 | NVIDIA A100-SXM4-40GB |
 | `dynhamr` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| `ace_vipe` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| `ace_hawor` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| `ace_lingbot` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 20 | 10.8 | **22.0** 🏆 | **0.39** 🏆 | 0.009 | 0.990 | 6.11 | NVIDIA A100-SXM4-40GB |
+| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 19 | 10.9 | 22.1 | 0.46 | 0.010 | 0.989 | 7.44 | NVIDIA A100-SXM4-40GB |
+| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 20 | 10.8 | **22.0** 🏆 | 0.69 | 0.009 | 0.990 | 8.88 | NVIDIA A100-SXM4-40GB |
 
 **egoverse_aria**
 
 | Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
 |---|---|---|---|---|---|---|---|---|---|
 | `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 5 | **8.8** 🏆 | **22.3** 🏆 | 14.23 | 0.033 | **0.967** 🏆 | 2.29 | NVIDIA H100 80GB HBM3 |
-| `hawor` | `v1-66c7d41-fill0p3` | 5 | 11.9 | 44.7 | **10.99** 🏆 | **0.029** 🏆 | 0.950 | 5.81 | NVIDIA A100-SXM4-40GB |
+| `hawor` | `v1-66c7d41-fill0p3` | 5 | 11.9 | 44.7 | 10.99 | 0.029 | 0.950 | 5.81 | NVIDIA A100-SXM4-40GB |
 | `dynhamr` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| `ace_vipe` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| `ace_hawor` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| `ace_lingbot` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 5 | 9.8 | 23.0 | 16.61 | **0.018** 🏆 | 0.938 | 3.20 | NVIDIA A100-SXM4-40GB |
+| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 5 | 9.8 | 23.0 | 10.99 | 0.029 | 0.938 | 1.53 | NVIDIA A100-SXM4-40GB |
+| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 5 | 9.8 | 23.0 | **0.93** 🏆 | 0.026 | 0.938 | 5.78 | NVIDIA A100-SXM4-40GB |
 <!-- leaderboard:end -->
 
 The same numbers as pictures, with every clip behind each mean (`python -m exp.figures`):
@@ -74,6 +74,18 @@ How to read it:
   keeps too few keyframes and its final bundle adjustment fails (upstream behaviour, the job reports the failure).
   On 2 of the 5 aria clips its SLAM loses the camera (rotation error above 20°, path length twice the truth), which
   is what the aria camera columns average over; the hands are scored on every clip.
+- The three `ace_*` rows share one hand stage (ACE-Ego-Hand, camera-space hands) and differ only in the camera that
+  puts them in the world, so their PA-MPJPE and RA-MPJPE are the same by construction and the camera columns compare
+  the camera stages: ViPE, HaWoR's masked DROID-SLAM (`ace_hawor` fails on the piano clip with it) and LingBot-Map.
+  Their GPU cost counts only what each run computed: a clip's hand stage is paid once, by whichever `ace_*` run came
+  first (about 25 frames per second plus 80 s of model loading per clip on an A100), and HaWoR's camera is paid by
+  the `hawor` row. ACE-Ego-Hand's absolute placement is the best of the study on aria (camera-space MPJPE 59 mm,
+  detection mAP 0.76) and the worst on EgoDex (223 mm, mAP 0.01): there its hands sit far too deep, although they
+  project onto the model's own 2D predictions, so this is the model's reading of the Vision Pro footage (wide field
+  of view, hands at the bottom edge of the frame), not a conversion error. The per-method studies hold the numbers.
+- On aria, ViPE (`ace_vipe`) loses the camera on one clip (`2025-11-16-04-55-00`: rotation error 82°, path three
+  times the truth), which the camera columns average over; LingBot-Map (`ace_lingbot`) keeps every aria clip under
+  2° and is the only camera stage that works on the piano clip.
 
 ### Studies
 
@@ -82,6 +94,8 @@ Smaller questions answered on the way, each with its own table, kept per backend
 
 - [`results/mint/studies.md`](results/mint/studies.md): the presence threshold, the focal correction.
 - [`results/hawor/studies.md`](results/hawor/studies.md): the infilled frames, the SLAM keyframe buffer.
+- [`results/ace/studies.md`](results/ace/studies.md): the camera stage (the three leaderboard rows), the presence threshold.
+- [`results/dynhamr/studies.md`](results/dynhamr/studies.md): the interpolated frames.
 
 ## Methods
 
@@ -89,10 +103,10 @@ Smaller questions answered on the way, each with its own table, kept per backend
 |---|---|---|---|---|---|---|
 | `mint` | MINT (hands and camera from one model) | MINT | the model | ✅ | ✅ | ✅ H100 |
 | `hawor` | HaWoR, with WiLoR detection and motion infilling | masked DROID-SLAM | Metric3D | ✅ | ✅ | ✅ A100 |
-| `dynhamr` | HaMeR / WiLoR, then Dyn-HaMR optimisation | ViPE | ViPE | ⬜ | ⬜ | ⬜ |
-| `ace_vipe` | ACE-Ego-Hand | ViPE | ViPE | ⬜ | ⬜ | ⬜ |
-| `ace_hawor` | ACE-Ego-Hand | HaWoR's DROID-SLAM camera stage | Metric3D | ⬜ | ⬜ | ⬜ |
-| `ace_lingbot` | ACE-Ego-Hand | LingBot-Map | sparse Metric3D depth alignment | ⬜ | ⬜ | ⬜ |
+| `dynhamr` | HaMeR per frame (WiLoR's detector), then Dyn-HaMR's optimisation over the clip | ViPE, rescaled by the optimisation | ViPE | ✅ | ✅ | ⬜ |
+| `ace_vipe` | ACE-Ego-Hand | ViPE | ViPE | ✅ | ✅ | ✅ A100 |
+| `ace_hawor` | ACE-Ego-Hand | HaWoR's camera stage (masked DROID-SLAM) | Metric3D | ✅ | ✅ | ✅ A100 |
+| `ace_lingbot` | ACE-Ego-Hand | LingBot-Map | Metric3D depth on 24 frames | ✅ | ✅ | ✅ A100 |
 
 Upstream repos and pinned commits are in [`backends/envs/README.md`](backends/envs/README.md).
 
@@ -262,12 +276,13 @@ Not in git: `data/` (datasets, weights, envs) and `out/` (predictions, job files
 | MINT: adapter | ✅ done |
 | MINT: env, weights, job (`backends/envs/mint/`), upstream as a pinned submodule; quick test run on an H100 | ✅ done |
 | HaWoR: adapter, env, weights, job (`backends/envs/hawor/`), upstream as a pinned submodule; smoke run on an A100 | ✅ done |
-| ACE-Ego-Hand (three camera variants), Dyn-HaMR: adapters and envs | ⬜ todo |
+| ACE-Ego-Hand (three camera variants), Dyn-HaMR: adapters, envs, jobs (`backends/envs/ace`, `vipe`, `lingbot`, `dynhamr`); upstream as pinned submodules | ✅ done |
 | The `leaderboard` clip sets (first version: 20 EgoDex episodes, 5 aria episodes) | ✅ done |
 | Leaderboard runs: MINT, HaWoR | ✅ done |
 | Leaderboard runs: the other methods, on the same clips | ⬜ todo |
 | Larger `leaderboard` sets (more episodes, more tasks, more aria recordings) | ⬜ todo |
-| Studies: MINT presence threshold, MINT focal correction, HaWoR infilled frames, HaWoR SLAM buffer | ⬜ todo |
+| Studies: MINT presence threshold, MINT focal correction, HaWoR infilled frames | ✅ done (`results/<backend>/studies.md`) |
+| Studies: HaWoR SLAM buffer, ACE presence threshold, Dyn-HaMR interpolated frames | ⬜ todo |
 | `tutorial/` notebooks: read the results, add your own backend, MINT tuning | ⬜ todo |
 | Licence, and a licence table for the upstream methods | ⬜ todo |
 
@@ -285,6 +300,15 @@ The methods, components and datasets this study compares:
 - **ACE-Ego-Hand** — *ACE-Ego-Hand: Repurposing Video Diffusion Models for Occlusion-Robust Egocentric 3D Hand
   Motion Recovery*, 2026. [arXiv:2608.20308](https://arxiv.org/abs/2608.20308) ·
   [code](https://github.com/ggxxii/ACE-Ego-Hand)
+- **HaMeR** — Pavlakos, Shan, Radosavovic, Kanazawa, Fouhey, Malik, *Reconstructing Hands in 3D with Transformers*,
+  CVPR 2024. [arXiv:2312.05251](https://arxiv.org/abs/2312.05251) · [code](https://github.com/geopavlakos/hamer)
+  (Dyn-HaMR's per-frame hands, through its fork)
+- **WiLoR** — Potamias, Zhang, Deng, Zafeiriou, *WiLoR: End-to-end 3D Hand Localization and Reconstruction in-the-wild*,
+  CVPR 2025. [arXiv:2409.12259](https://arxiv.org/abs/2409.12259) · [code](https://github.com/rolpotamias/WiLoR)
+  (the hand detector HaWoR and Dyn-HaMR use)
+- **Metric3D v2** — Hu, Yin et al., *Metric3D v2: A Versatile Monocular Geometric Foundation Model for Zero-shot
+  Metric Depth and Surface Normal Estimation*, TPAMI 2024. [arXiv:2404.15506](https://arxiv.org/abs/2404.15506) ·
+  [code](https://github.com/YvanYin/Metric3D) (the metric scale of HaWoR's and LingBot-Map's cameras)
 - **ViPE** — Huang et al., *ViPE: Video Pose Engine for 3D Geometric Perception*, 2025.
   [arXiv:2508.10934](https://arxiv.org/abs/2508.10934) · [code](https://github.com/nv-tlabs/vipe)
 - **LingBot-Map** — Robbyant Team, *LingBot-Map: Geometric Context Transformer for Streaming 3D Reconstruction*,

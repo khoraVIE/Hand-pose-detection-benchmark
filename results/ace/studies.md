@@ -19,9 +19,15 @@ every row shares the leaderboard run's job folder: the extra rows cost no GPU ti
 
 | Threshold | Dataset | Clips | PA-MPJPE mm | RA-MPJPE mm | Hands scored | Hand detection mAP |
 |---|---|---|---|---|---|---|
-| 0.3 | TODO | TODO | TODO | TODO | TODO | TODO |
-| 0.5 (default) | TODO | TODO | TODO | TODO | TODO | TODO |
-| 0.8 | TODO | TODO | TODO | TODO | TODO | TODO |
+| 0.3 | egodex | 19 | 10.9 | 22.2 | 0.990 | 0.013 |
+| 0.5 (default) | egodex | 19 | 10.9 | 22.1 | 0.989 | 0.013 |
+| 0.8 | egodex | 19 | 10.9 | 22.1 | 0.989 | 0.013 |
+| 0.3 | egoverse_aria | 5 | 9.8 | 23.1 | 0.940 | 0.765 |
+| 0.5 (default) | egoverse_aria | 5 | 9.8 | 23.0 | 0.938 | 0.765 |
+| 0.8 | egoverse_aria | 5 | 9.8 | 23.0 | 0.935 | 0.764 |
+
+The threshold does not matter: the in-frame presence score is close to 0 or 1 on nearly every frame (run on
+`ace_hawor`; the hands are the same for the three backends).
 
 ```bash
 bash scripts/run.sh --backend ace_hawor --dataset egodex --clips leaderboard --tag ace_hawor_p03 --opt presence_threshold=0.3
