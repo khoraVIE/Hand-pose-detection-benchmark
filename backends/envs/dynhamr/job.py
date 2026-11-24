@@ -183,6 +183,10 @@ def main() -> None:
     results = sorted(run_dir.glob(f"smooth_fit/{SEQ}_*_world_results.npz"))
     start = time.perf_counter()
     if not results:
+        # Upstream resumes from the checkpoints it writes every iteration, and a resumed run loses the parameters'
+        # gradients (`element 0 of tensors does not require grad`): an unfinished run starts over.
+        if run_dir.is_dir():
+            shutil.rmtree(run_dir)
         print("==> Dyn-HaMR optimisation...", flush=True)
         run([sys.executable, "-u", "run_opt.py", "data=video_vipe", f"data.root={root}", f"data.seq={SEQ}",
              f"data.vipe_dir={stage}", "run_opt=True", "run_vis=False", "run_prior=False", "is_static=False",

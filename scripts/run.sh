@@ -37,6 +37,7 @@ TAG=""
 OPTS=()
 JOB_CMD=""
 DRY_RUN=0
+RUN_STATUS=0
 
 usage() {
   awk '/^set -euo pipefail/ { in_header = 1; next }
@@ -107,7 +108,8 @@ run_backend() {
     command+=(--dry-run)
   fi
   echo "==> Running ${BACKEND} on ${DATASET} (${CLIPS}) as ${TAG}..."
-  "${command[@]}"
+  # A failed clip is reported by run.py and listed as missing by the evaluation; the other clips are still scored.
+  "${command[@]}" || RUN_STATUS=$?
 }
 
 # The metrics: per-clip CSV and summary JSON under results/<tag>/<dataset>/.
@@ -131,6 +133,7 @@ main() {
   parse_args "$@"
   run_backend
   evaluate
+  exit "${RUN_STATUS}"
 }
 
 main "$@"
