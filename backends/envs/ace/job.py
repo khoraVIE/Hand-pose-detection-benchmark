@@ -43,24 +43,31 @@ sys.path.insert(0, str(ENVS))
 from download_models import SOURCE_REVISION as ACE_REVISION  # noqa: E402
 
 
-def revision_of(env: str) -> str:
-    """SOURCE_REVISION of another env's download_models.py (or stage.py), imported by path."""
-    for name in ("download_models.py", "stage.py"):
-        path = ENVS / env / name
-        if path.is_file():
-            spec = importlib.util.spec_from_file_location(f"{env}_{name[:-3]}", path)
-            module = importlib.util.module_from_spec(spec)
-            assert spec.loader is not None
-            spec.loader.exec_module(module)
-            return module.SOURCE_REVISION
-    raise FileNotFoundError(f"no revision pin under {ENVS / env}")
+def constant_of(env: str, module_name: str, name: str) -> str:
+    """A constant of another env's module (its stage recipe or source pin), imported by path: the envs share no
+    package, each runs in its own interpreter."""
+    path = ENVS / env / f"{module_name}.py"
+    # Every env folder has its own download_models.py: keep this one's out of the way while the other loads.
+    shadowed = {key: sys.modules.pop(key) for key in ("download_models", "stage") if key in sys.modules}
+    sys.path.insert(0, str(ENVS / env))
+    try:
+        spec = importlib.util.spec_from_file_location(f"{env}_{module_name}", path)
+        module = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(module)
+        return getattr(module, name)
+    finally:
+        sys.path.remove(str(ENVS / env))
+        for key in ("download_models", "stage"):
+            sys.modules.pop(key, None)
+        sys.modules.update(shadowed)
 
 
 HANDS_RECIPE = f"k-{ACE_REVISION[:7]}-tiled-w832"  # the calibrated checkpoint, upstream's inference settings
 CAMERA_RECIPES = {
-    "vipe": lambda: f"vipe-default-{revision_of('vipe')[:7]}",
-    "lingbot": lambda: f"lingbot-stream-{revision_of('lingbot')[:7]}-metric3d",
-    "hawor": lambda: f"hawor-cam-v1-{revision_of('hawor')[:7]}",
+    "vipe": lambda: constant_of("vipe", "stage", "STAGE_RECIPE"),
+    "lingbot": lambda: constant_of("lingbot", "stage", "STAGE_RECIPE"),
+    "hawor": lambda: f"hawor-cam-v1-{constant_of('hawor', 'download_models', 'SOURCE_REVISION')[:7]}",
 }
 
 
@@ -85,7 +92,7 @@ def quaternion_to_matrix(q: np.ndarray) -> np.ndarray:
 def hawor_camera(video: Path, stage: Path, intrinsics: np.ndarray, staged: int, info: dict) -> None:
     """The HaWoR backend's camera (masked DROID-SLAM, Metric3D scale) as a camera stage: read from its job folder next
     door, running that job first when it is missing (the same job the `hawor` backend runs, so its result is shared)."""
-    job = stage.parent.parent / f"hawor-v1-{revision_of('hawor')[:7]}"
+    job = stage.parent.parent / f"hawor-v1-{constant_of('hawor', 'download_models', 'SOURCE_REVISION')[:7]}"
     slam_dir = job / "result" / "input" / "SLAM"
     if not any(slam_dir.glob("hawor_slam_w_scale_*.npz")):
         run([str(ENVS / "hawor" / "run_job.sh"), "--video", str(video), "--out", str(job / "result"), "--focal",

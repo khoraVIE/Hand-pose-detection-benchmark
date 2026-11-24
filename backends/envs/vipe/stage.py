@@ -36,6 +36,7 @@ SOURCE = REPO / "third_party" / "vipe"
 SOURCE_REVISION = "ead2e008bc055310121736a49ff306bba50d10dc"  # third_party/vipe
 PIPELINE = "default"
 DEFAULT_MAX_WIDTH = 960
+STAGE_RECIPE = f"vipe-{PIPELINE}-{SOURCE_REVISION[:7]}"  # the stage folder's name under a clip's _stages
 
 
 def check_source() -> None:

@@ -32,6 +32,7 @@ from download_models import SOURCE, SOURCE_REVISION, verify_models  # noqa: E402
 from tolerance import frame_counts_match  # noqa: E402
 
 CHECKPOINT = "lingbot-map.pt"
+STAGE_RECIPE = f"lingbot-stream-{SOURCE_REVISION[:7]}-metric3d"  # the stage folder's name under a clip's _stages
 IMAGE_SIZE = 518  # upstream's working width
 PATCH = 14
 SCALE_FRAMES = 8

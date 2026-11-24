@@ -45,7 +45,10 @@ def check_source(path: Path, revision: str, name: str) -> None:
     """The recipe is the pinned source; refuse to run anything else under its name."""
     try:
         head = subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
-        changes = subprocess.check_output(["git", "-C", str(path), "status", "--porcelain"], text=True)
+        # Untracked files are allowed: download_models.py and setup_env.sh put links in the ACE checkout.
+        changes = subprocess.check_output(
+            ["git", "-C", str(path), "status", "--porcelain", "--untracked-files=no"], text=True
+        )
     except (FileNotFoundError, subprocess.CalledProcessError) as error:
         raise RuntimeError(
             f"Cannot check the {name} source: {path} must be a git checkout and git on the PATH"
@@ -189,7 +192,7 @@ def main() -> None:
 
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
-        out / "hands.npz",
+        out / "hands.npz.tmp",
         format=np.str_("khora_ace_hands_v1"),
         source_info=np.str_(json.dumps(info)),
         global_orient=global_orient,
@@ -207,6 +210,7 @@ def main() -> None:
         chunk=args.chunk,
         timings=np.str_(json.dumps(timings)),
     )
+    (out / "hands.npz.tmp.npz").replace(out / "hands.npz")
     print(f"==> Exported {out / 'hands.npz'}: {n} frames; {json.dumps(timings)}", flush=True)
 
 

@@ -106,7 +106,8 @@ step_vipe() {
   run uv pip install --python "${PYTHON}" -r "${REQUIREMENTS}"
   run env CUDA_HOME="${CUDA_DIR}" PATH="${CUDA_DIR}/bin:${PATH}" TORCH_CUDA_ARCH_LIST="${CUDA_ARCHS}" \
     MAX_JOBS="${MAX_JOBS:-8}" USE_SYSTEM_EIGEN=1 EIGEN_INCLUDE_DIR="${CUDA_DIR}/include/eigen3" \
-    CPLUS_INCLUDE_PATH="${CUDA_DIR}/include:${CUDA_DIR}/include/eigen3" LIBRARY_PATH="${CUDA_DIR}/lib" \
+    CPLUS_INCLUDE_PATH="${CUDA_DIR}/targets/x86_64-linux/include:${CUDA_DIR}/include/eigen3" \
+    LIBRARY_PATH="${CUDA_DIR}/targets/x86_64-linux/lib:${CUDA_DIR}/lib" \
     uv pip install --python "${PYTHON}" --no-build-isolation --no-deps "${build}"
 }
 
