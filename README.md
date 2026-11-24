@@ -11,9 +11,8 @@ file:
 - a **dataset** (`data_provider/<name>.py`) turns its own storage into clips and ground truth,
 - everything else (`run.py`, the metrics, the leaderboard) only knows those two interfaces.
 
-> **Status: work in progress.** The pose format, the two datasets, the metrics and the first backend (MINT) are in
-> place and tested. The other backends and the benchmark runs are not: every `TODO` below is a result still to be
-> produced. See [Roadmap](#roadmap).
+> **Status: work in progress.** The pose format, both datasets, the metrics and two backends (MINT, HaWoR) are in
+> place and benchmarked. The other backends are `TODO`. See [Roadmap](#roadmap).
 
 ## Leaderboard
 
@@ -58,7 +57,7 @@ extended; every method is run on the same clips, and a change to a set resets ev
 
 | Dataset | Leaderboard set | Frames | Video | Drawn from |
 |---|---|---|---|---|
-| `egodex` | 20 test episodes, the first episode of one task in every 2.6 of the 52 tasks (sorted) | 9,218 | 5.1 min | 1,089 test episodes downloaded (the test split is larger) |
+| `egodex` | 20 of the 52 test tasks (every 2.6th in sorted order), the first test episode of each | 9,218 | 5.1 min | 1,089 test episodes downloaded (the test split is larger) |
 | `egoverse_aria` | 5 episodes, every 10th by date | 20,713 | 11.5 min | 50 Project Aria episodes downloaded |
 
 How to read it:

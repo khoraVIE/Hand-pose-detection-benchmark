@@ -9,7 +9,7 @@ next to this file (`studies.ipynb`) and this file keeps the tables.
 ## Presence threshold
 
 A hand is kept on a frame when the model's presence score is at least the threshold (`--opt presence_threshold=<t>`,
-default 0.6). The threshold is applied when the export is read, so the job itself is the same for every row.
+default 0.6). The threshold is applied when the export is read, but each `--tag` is a separate job folder, so every row is a full run for now.
 
 | Threshold | Dataset | Clips | PA-MPJPE mm | RA-MPJPE mm | Hands scored | Hand detection mAP |
 |---|---|---|---|---|---|---|
