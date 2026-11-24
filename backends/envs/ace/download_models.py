@@ -28,8 +28,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backends/envs: the shared helper modules
 from common import download  # noqa: E402
-from common import stamp as stamp_file
-from common import verify_file as verify_pinned_file
+from common import stamp as stamp_file  # noqa: E402
+from common import verify_file as verify_pinned_file  # noqa: E402
 
 SOURCE = REPO / "third_party" / "ACE-Ego-Hand"
 SOURCE_REVISION = "59da83b58d58c3041b9ee0b35b5054866e33a990"  # third_party/ACE-Ego-Hand
