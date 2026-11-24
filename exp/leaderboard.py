@@ -3,9 +3,10 @@
     python -m exp.leaderboard            rewrite both
     python -m exp.leaderboard --check    exit 1 if either is out of date (used by the tests)
 
-One table per dataset, one row per method of the study (backends.STUDY) plus any other run tag that has a
+One table per dataset, one row per method of the study (backends.STUDY), from the method's
 `results/<tag>/<dataset>/leaderboard.json` (written by `python -m exp.evaluate --clips leaderboard`). A method
-without that summary keeps a TODO row, so the tables show what is still to run. Once two methods have results on a
+without that summary keeps a TODO row, so the tables show what is still to run. Other run tags (the study variants
+under results/<backend>/studies.md) are left out: their tables live there. Once two methods have results on a
 dataset, the best value of every metric column is marked (bold, with a trophy). The figures next to the tables
 come from `python -m exp.figures`.
 """
@@ -60,14 +61,13 @@ def main(argv: list[str] | None = None) -> int:
 
     rows, tables = [], []
     for dataset in DATASETS:
-        other_tags = sorted(p.parts[-3] for p in results.glob(f"*/{dataset}/leaderboard.json"))
         lines = [
             f"**{dataset}**",
             "",
             "| Method | Version | Clips | " + " | ".join(h for h, _ in COLUMNS.values()) + " | GPU-h / video-h | GPU |",
             "|---|---|---|" + "---|" * (len(COLUMNS) + 2),
         ]
-        for tag in [*STUDY, *(t for t in other_tags if t not in STUDY)]:
+        for tag in STUDY:
             summary_file = results / tag / dataset / "leaderboard.json"
             row = {"tag": tag, "dataset": dataset, "version": "", "n_clips": "", **dict.fromkeys(COLUMNS, "")}
             row.update(gpu_h_per_video_h="", gpu="")

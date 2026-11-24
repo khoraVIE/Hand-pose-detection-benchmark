@@ -4,3 +4,18 @@
 [submodule "third_party/HaWoR"]
 	path = third_party/HaWoR
 	url = https://github.com/ThunderVVV/HaWoR.git
+[submodule "third_party/ACE-Ego-Hand"]
+	path = third_party/ACE-Ego-Hand
+	url = https://github.com/ggxxii/ACE-Ego-Hand.git
+[submodule "third_party/VideoX-Fun"]
+	path = third_party/VideoX-Fun
+	url = https://github.com/aigc-apps/VideoX-Fun.git
+[submodule "third_party/vipe"]
+	path = third_party/vipe
+	url = https://github.com/nv-tlabs/vipe.git
+[submodule "third_party/lingbot-map"]
+	path = third_party/lingbot-map
+	url = https://github.com/robbyant/lingbot-map.git
+[submodule "third_party/Dyn-HaMR"]
+	path = third_party/Dyn-HaMR
+	url = https://github.com/ZhengdiYu/Dyn-HaMR.git

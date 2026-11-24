@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 import run
+from backends.mint import MintBackend
 from exp import evaluate, leaderboard
 from pose_format import save
 from tests.conftest import ToyDataset, toy_pose
@@ -32,6 +33,29 @@ def test_backend_options_reach_the_backend(tmp_path: Path, capsys: pytest.Captur
     assert "$ srun job.sh --video" in printed
 
 
+def test_job_launcher_goes_in_front_of_the_backends_own_launcher(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = ["--backend", "ace_vipe", "--dataset", "egodex", "--dry-run", "--out", str(tmp_path)]
+    run.main([*args, "--job-launcher", "srun --gres=gpu:1"])
+    printed = capsys.readouterr().out
+    assert "$ srun --gres=gpu:1 " in printed and "backends/envs/ace/run_job.sh --camera vipe --video" in printed
+
+
+def test_overwrite_deletes_this_backends_job_only(tmp_path: Path) -> None:
+    # The clip folder is shared by every backend and the stages; --overwrite empties one backend's job in it.
+    clip = tmp_path / "_jobs" / "egodex" / "egodex-test-pour-ep000"
+    mine = clip / f"mint-{MintBackend().recipe}"
+    for folder in (mine, clip / "hawor-v1-x", clip / "_stages" / "ace-hands-x"):
+        folder.mkdir(parents=True)
+        (folder / "job.log").write_text("old")
+    code = run.main(["--backend", "mint", "--dataset", "egodex", "--out", str(tmp_path), "--data-root", str(tmp_path),
+                     "--clips", "egodex-test-pour-ep000", "--overwrite"])  # fmt: skip
+    assert code == 1  # no data here: the clip fails after the job folder was emptied
+    assert not mine.exists()
+    assert (clip / "hawor-v1-x" / "job.log").is_file() and (clip / "_stages" / "ace-hands-x" / "job.log").is_file()
+
+
 def test_a_failing_clip_is_reported_and_fails_the_run(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     # No data and no env here: the clip cannot load, the run says so and exits 1.
     code = run.main(["--backend", "mint", "--dataset", "egodex", "--out", str(tmp_path), "--data-root", str(tmp_path)])
@@ -54,8 +78,10 @@ def test_evaluate_writes_per_clip_csv_and_summary(tmp_path: Path, monkeypatch: p
     rows = (tmp_path / "results/toy_backend/egodex/leaderboard.csv").read_text().splitlines()
     assert rows[0].startswith("clip_id,") and rows[1].startswith("toy-000,") and len(rows) == 2
 
-    # The leaderboard picks the summary up as a row; a metric the run lacks (the toy clip is shorter than the 1 s
-    # of the RPE) and every method without a summary stay TODO.
+    # The leaderboard shows the study's methods (the toy backend stands in for one; a tag outside the study, such
+    # as a study variant, gets no row); a metric the run lacks (the toy clip is shorter than the 1 s of the RPE) and
+    # every method without a summary stay TODO.
+    monkeypatch.setattr(leaderboard, "STUDY", ("toy_backend", "mint", "hawor"))
     readme = tmp_path / "README.md"
     readme.write_text(f"intro\n{leaderboard.START}\nold\n{leaderboard.END}\noutro\n")
     args = ["--results", str(tmp_path / "results"), "--readme", str(readme)]

@@ -23,8 +23,8 @@ set -euo pipefail
 #
 # Example:
 #   backends/envs/hawor/run_job.sh \
-#     --video out/hawor/egodex/_jobs/clip/input.mp4 \
-#     --out out/hawor/egodex/_jobs/clip/result --focal 736.6
+#     --video out/_jobs/egodex/clip/hawor-<recipe>/input.mp4 \
+#     --out out/_jobs/egodex/clip/hawor-<recipe>/result --focal 736.6
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${SCRIPT_DIR}/../../.." && pwd)"

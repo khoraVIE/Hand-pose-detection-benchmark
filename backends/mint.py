@@ -12,7 +12,8 @@ in 32-frame windows with the upstream smooth hand mode, on a 518x378 copy of the
     intrinsics_per_frame  (T, 3, 3)       the predicted pinhole calibration, in staged pixels
     timings, model_timings  JSON
 
-Two settings change the result and are part of the version tag:
+Two read-time settings change the result and are part of the version tag (not of the job folder's name, so
+variants share one job):
 
 - `presence_threshold` (default 0.6): a hand is kept on a frame when its presence is at least this.
 - `focal_correction` (default off): when the clip has calibrated intrinsics, move each hand along the camera's z
@@ -24,13 +25,16 @@ from pathlib import Path
 
 import numpy as np
 
-from backends.base import FRAME_COUNT_TOLERANCE_MIN, FRAME_COUNT_TOLERANCE_RATIO, JobBackend
+from backends.base import JobBackend
 from backends.envs.mint.download_models import SOURCE_REVISION
+from backends.envs.tolerance import frame_counts_match
 from data_provider.base import Clip
 from pose_format import ClipPose, HandPose, validate
 
 # Checkpoint v1 at the pinned upstream commit (the one the job enforces), 32-frame windows, smooth hands.
 BASE_RECIPE = f"v1-{SOURCE_REVISION[:7]}-w32-smooth"
+# The job folder's name: what the job computes, without the two read-time settings.
+JOB_RECIPE = BASE_RECIPE + "-r378x518"
 
 
 class MintBackend(JobBackend):
@@ -46,6 +50,7 @@ class MintBackend(JobBackend):
             raise ValueError("MINT presence threshold must be finite and within [0, 1]")
         self.presence_threshold = presence_threshold
         self.focal_correction = focal_correction
+        self.recipe = JOB_RECIPE
         self.version = recipe(presence_threshold, focal_correction)
 
     def read_export(self, export: Path, clip: Clip) -> ClipPose:
@@ -59,7 +64,7 @@ class MintBackend(JobBackend):
             height = int(info.get("original_height", staged_height))
             if min(width, height, staged_width, staged_height) <= 0:
                 raise ValueError("MINT source and staged dimensions must be positive")
-            if abs(clip.n_frames - n) > max(FRAME_COUNT_TOLERANCE_MIN, FRAME_COUNT_TOLERANCE_RATIO * n):
+            if not frame_counts_match(n, clip.n_frames):
                 raise ValueError("MINT export frame count differs from clip")
             if not np.isclose(clip.fps, fps):
                 raise ValueError("MINT export FPS differs from clip")
@@ -148,8 +153,6 @@ class MintBackend(JobBackend):
 
 
 def recipe(presence_threshold: float, focal_correction: bool) -> str:
-    """The version tag of a result: the job recipe plus the two read-time settings that differ from its defaults."""
-    tag = BASE_RECIPE
-    if presence_threshold != 0.5:
-        tag += "-p" + repr(presence_threshold).replace(".", "p")
+    """The version tag of a result: the job recipe plus the two read-time settings."""
+    tag = BASE_RECIPE + "-p" + repr(float(presence_threshold)).replace(".", "p")
     return tag + ("-kz" if focal_correction else "") + "-r378x518"

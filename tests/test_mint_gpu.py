@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 import run
-from backends.base import FRAME_COUNT_TOLERANCE_MIN, FRAME_COUNT_TOLERANCE_RATIO
+from backends.envs.tolerance import frame_counts_match
 from data_provider import open_dataset, select_clips
 from pose_format import load, validate
 
@@ -25,7 +25,7 @@ def test_mint_runs_on_a_smoke_clip(tmp_path: Path) -> None:
     pose = load(result)
     validate(pose)
     expected = dataset.load_clip(clip_id).n_frames
-    assert abs(pose.n_frames - expected) <= max(FRAME_COUNT_TOLERANCE_MIN, FRAME_COUNT_TOLERANCE_RATIO * expected)
+    assert frame_counts_match(pose.n_frames, expected)
     assert np.isfinite(pose.left.joints_world).any() or np.isfinite(pose.right.joints_world).any()
     assert result.with_suffix(".json").is_file()
     # A second call finds the prediction and runs nothing.

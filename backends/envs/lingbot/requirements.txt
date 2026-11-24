@@ -1,0 +1,11 @@
+# Inference dependencies of LingBot-Map (third_party/lingbot-map/pyproject.toml, unpinned there), pinned to the
+# versions the leaderboard runs used. torch and torchvision are installed by setup_env.sh (CUDA build). No
+# FlashInfer: the job runs the model's PyTorch attention path (use_sdpa).
+pillow==11.3.0
+huggingface_hub==0.36.0
+einops==0.8.1
+safetensors==0.6.2
+opencv-python==4.11.0.86
+tqdm==4.67.1
+scipy==1.15.3
+numpy==2.2.6
