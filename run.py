@@ -8,10 +8,15 @@ Writes, under <out>/<tag>/<dataset>/:
 
     <clip_id>.npz     the prediction (pose_format.py)
     <clip_id>.json    the run record: backend, version, wall time, video length, GPU
-    _jobs/<clip_id>/  the backend's job files (staged video, job log, raw export)
+
+and the backend's job files (staged video, job log, raw export) under <out>/_jobs/<dataset>/<clip_id>/<job>/,
+where <job> names the backend and its job recipe. The job folder is shared by every tag: a variant that only
+changes how the export is read (`--tag mint_p02 --opt presence_threshold=0.2`) reuses the finished job, and the
+backends that share a stage find each other's files next to their own.
 
 Then score them with `python -m exp.evaluate` (same --tag, --dataset and --clips). A clip that already has a
-prediction is skipped; --overwrite runs it again from an empty job folder, so its wall time is a full run's.
+prediction is skipped; --overwrite runs it again from an empty job folder (deleting the shared job), so its wall
+time is a full run's.
 """
 
 import argparse
@@ -59,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
 
     failed = []
     for clip_id in clip_ids:
-        pose_file, work = out_dir / f"{clip_id}.npz", out_dir / "_jobs" / clip_id
+        pose_file, work = out_dir / f"{clip_id}.npz", Path(args.out) / "_jobs" / args.dataset / clip_id
         if args.dry_run:
             print(f"[{clip_id}] -> {pose_file}\n{backend.plan(work)}")
             continue

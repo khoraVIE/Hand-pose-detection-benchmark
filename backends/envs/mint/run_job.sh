@@ -20,8 +20,8 @@ set -euo pipefail
 #
 # Example:
 #   backends/envs/mint/run_job.sh \
-#     --video out/mint/egodex/_jobs/clip/input.mp4 \
-#     --out out/mint/egodex/_jobs/clip/result
+#     --video out/_jobs/egodex/clip/mint-<recipe>/input.mp4 \
+#     --out out/_jobs/egodex/clip/mint-<recipe>/result
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${SCRIPT_DIR}/../../.." && pwd)"

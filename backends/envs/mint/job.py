@@ -16,7 +16,10 @@ import time
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backends/envs: the shared tolerance module
 from download_models import SOURCE_REVISION, verify_checkpoint
+from tolerance import frame_counts_match  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[3]
 SOURCE = REPO / "third_party" / "wuji-ego-mint"
@@ -25,10 +28,6 @@ SOURCE = REPO / "third_party" / "wuji-ego-mint"
 GPU_RESERVE_BYTES = 12 * 2**30
 PREPROCESS_CHUNK = 256
 MANO_BATCH = 128
-# The decoded frame count may differ a little from the staged one (OpenCV can drop the last frame of an H.264
-# stream); the same tolerance as backends/base.py, which the adapter applies to the export.
-FRAME_COUNT_TOLERANCE_MIN = 10
-FRAME_COUNT_TOLERANCE_RATIO = 0.005
 
 
 def main() -> None:
@@ -96,7 +95,7 @@ def main() -> None:
     start = time.perf_counter()
     frames = read_video(video, max_frames=None, target_fps=None).frames_rgb
     staged, n = info["n_frames"], len(frames)
-    if abs(n - staged) > max(FRAME_COUNT_TOLERANCE_MIN, FRAME_COUNT_TOLERANCE_RATIO * staged):
+    if not frame_counts_match(n, staged):
         raise ValueError(f"MINT decoded {n} frames, the staged video has {staged}")
     info.update(n_frames=n, staged_n_frames=staged)  # the export's frame axis is the decoded one
     timings["decode_s"] = time.perf_counter() - start

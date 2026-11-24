@@ -8,7 +8,7 @@ import pytest
 
 from backends import BACKENDS, STUDY
 from backends.base import JobBackend, stage_video
-from backends.mint import MintBackend, recipe
+from backends.mint import JOB_RECIPE, MintBackend, recipe
 from data_provider.base import Clip
 from pose_format import ClipPose, save, validate
 from tests.conftest import N_FRAMES, ToyDataset, toy_pose
@@ -89,7 +89,7 @@ def test_missing_job_command_points_to_the_env_setup(dataset: ToyDataset, tmp_pa
 def test_plan_prints_the_job_command(tmp_path: Path) -> None:
     plan = MintBackend("srun launcher.sh").plan(tmp_path)
     assert "518x378" in plan
-    assert f"$ srun launcher.sh --video {tmp_path}/mint-{recipe(0.6, False)}/input.mp4 --out" in plan
+    assert f"$ srun launcher.sh --video {tmp_path}/mint-{JOB_RECIPE}/input.mp4 --out" in plan
 
 
 def test_stage_video_rejects_odd_sizes_and_a_changed_size(dataset: ToyDataset, tmp_path: Path) -> None:
@@ -103,7 +103,8 @@ def test_stage_video_rejects_odd_sizes_and_a_changed_size(dataset: ToyDataset, t
 
 def test_mint_version_tags() -> None:
     assert MintBackend().version == "v1-1bd21e4-w32-smooth-p0p6-r378x518"
-    assert recipe(0.5, False) == "v1-1bd21e4-w32-smooth-r378x518"
+    assert recipe(0.5, False) == "v1-1bd21e4-w32-smooth-p0p5-r378x518"
+    assert MintBackend().recipe == JOB_RECIPE == "v1-1bd21e4-w32-smooth-r378x518"
     assert recipe(0.2, True) == "v1-1bd21e4-w32-smooth-p0p2-kz-r378x518"
     with pytest.raises(ValueError, match="presence threshold"):
         MintBackend(presence_threshold=1.5)

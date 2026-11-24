@@ -29,9 +29,6 @@ from data_provider.base import Clip, Dataset
 from pose_format import ClipPose
 
 REPO = Path(__file__).resolve().parents[1]
-# A job may decode a few frames more or fewer than the dataset's metadata says.
-FRAME_COUNT_TOLERANCE_MIN = 10
-FRAME_COUNT_TOLERANCE_RATIO = 0.005
 
 
 class Pose4DBackend(ABC):

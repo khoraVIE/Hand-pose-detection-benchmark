@@ -25,8 +25,9 @@ from pathlib import Path
 
 import numpy as np
 
-from backends.base import FRAME_COUNT_TOLERANCE_MIN, FRAME_COUNT_TOLERANCE_RATIO, JobBackend
+from backends.base import JobBackend
 from backends.envs.hawor.download_models import SOURCE_REVISION
+from backends.envs.tolerance import frame_counts_match
 from data_provider.base import Clip
 from pose_format import ClipPose, HandPose, validate
 
@@ -82,7 +83,7 @@ class HaworBackend(JobBackend):
             width, height = int(info["width"]), int(info["height"])
             if min(width, height, n) <= 0:
                 raise ValueError("HaWoR source dimensions and frame count must be positive")
-            if abs(clip.n_frames - n) > max(FRAME_COUNT_TOLERANCE_MIN, FRAME_COUNT_TOLERANCE_RATIO * n):
+            if not frame_counts_match(n, clip.n_frames):
                 raise ValueError("HaWoR export frame count differs from clip")
             if not np.isclose(clip.fps, fps):
                 raise ValueError("HaWoR export FPS differs from clip")

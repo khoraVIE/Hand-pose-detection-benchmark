@@ -20,6 +20,14 @@
 #   POSE_MINT_MODELS   MINT weights and MANO files       (data/models/mint)
 #   POSE_MINT_THREADS  CPU threads for a MINT job        (4)
 
+# The settings a caller may have put in the environment, remembered so they win over config.local.sh below.
+_CONFIG_FROM_ENV=()
+for _name in DATA_ROOT CLIPS JOB_LAUNCHER $(compgen -v POSE_ || true); do
+  if [[ -n "${!_name+x}" ]]; then
+    _CONFIG_FROM_ENV+=("${_name}=${!_name}")
+  fi
+done
+
 DATA_ROOT="${DATA_ROOT:-data}"
 CLIPS="${CLIPS:-smoke}"
 JOB_LAUNCHER="${JOB_LAUNCHER:-}"
@@ -29,3 +37,10 @@ if [[ -f "$(dirname "${BASH_SOURCE[0]}")/config.local.sh" ]]; then
   # shellcheck source=/dev/null
   source "$(dirname "${BASH_SOURCE[0]}")/config.local.sh"
 fi
+
+# Put the environment's values back: `JOB_LAUNCHER="" bash scripts/run.sh ...` runs the job here even when
+# config.local.sh names a scheduler.
+for _setting in "${_CONFIG_FROM_ENV[@]}"; do
+  export "${_setting}"
+done
+unset _name _setting _CONFIG_FROM_ENV
