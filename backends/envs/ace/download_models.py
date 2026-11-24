@@ -19,14 +19,18 @@ MANO is not ours to distribute: register at https://mano.is.tue.mpg.de/. The pic
 """
 
 import argparse
-import hashlib
-import json
 import pickle
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backends/envs: the shared helper modules
+from common import download  # noqa: E402
+from common import stamp as stamp_file
+from common import verify_file as verify_pinned_file
+
 SOURCE = REPO / "third_party" / "ACE-Ego-Hand"
 SOURCE_REVISION = "59da83b58d58c3041b9ee0b35b5054866e33a990"  # third_party/ACE-Ego-Hand
 VIDEOX_REVISION = "6f3fb60dad9b6a60ff6f962e62cffa11cafb084b"  # third_party/VideoX-Fun (the Wan backbone code)
@@ -77,49 +81,12 @@ CAPTION_EMBED = "cache/caption_embed.pt"
 LINKS = {"ckpt": ".", "cache": "cache"}
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
-def read_manifest(models: Path) -> dict:
-    try:
-        return json.loads((models / "manifest.json").read_text())
-    except (OSError, ValueError):
-        return {}
+def verify_file(models: Path, name: str) -> bool:
+    return verify_pinned_file(models, name, FILES, SOURCE_REVISION)
 
 
 def stamp(models: Path, name: str) -> None:
-    """Record a verified file (its hash, size and mtime) in manifest.json."""
-    manifest = read_manifest(models)
-    stat = (models / name).stat()
-    manifest.setdefault("files", {})[name] = dict(
-        sha256=FILES[name][1], size=stat.st_size, mtime_ns=stat.st_mtime_ns, url=FILES[name][0]
-    )
-    manifest["source_revision"] = SOURCE_REVISION
-    (models / "manifest.json").write_text(json.dumps(manifest, indent=2))
-
-
-def verify_file(models: Path, name: str) -> bool:
-    """Whether models/<name> is the pinned file: by its stamp when the file is unchanged, else by hashing it."""
-    path = models / name
-    if not path.is_file():
-        return False
-    stat = path.stat()
-    entry = read_manifest(models).get("files", {}).get(name, {})
-    if (
-        entry.get("sha256") == FILES[name][1]
-        and entry.get("size") == stat.st_size
-        and entry.get("mtime_ns") == stat.st_mtime_ns
-    ):
-        return True
-    if sha256(path) != FILES[name][1]:
-        return False
-    stamp(models, name)
-    return True
+    stamp_file(models, name, FILES, SOURCE_REVISION)
 
 
 def verify_models(models: Path) -> list[str]:
@@ -132,19 +99,6 @@ def verify_models(models: Path) -> list[str]:
         if (SOURCE / link).resolve() != (models / target).resolve()
     ]
     return bad
-
-
-def download(url: str, target: Path, digest: str | None) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    partial = target.with_suffix(target.suffix + ".part")
-    subprocess.run(
-        ["curl", "--fail", "--location", "--retry", "3", "--continue-at", "-", "--output", str(partial), url],
-        check=True,
-    )
-    if digest is not None and sha256(partial) != digest:
-        partial.unlink()
-        raise ValueError(f"{target.name}: checksum mismatch; the download was discarded, run this script again")
-    partial.replace(target)
 
 
 def link_into_source(models: Path) -> None:

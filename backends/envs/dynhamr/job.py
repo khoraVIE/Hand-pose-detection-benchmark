@@ -28,7 +28,6 @@ the job fails when both are. The export (`khora_dynhamr_v1`, read by backends/dy
 """
 
 import argparse
-import importlib.util
 import json
 import os
 import shutil
@@ -43,6 +42,7 @@ REPO = Path(__file__).resolve().parents[3]
 ENVS = REPO / "backends" / "envs"
 sys.path.insert(0, str(ENVS / "dynhamr"))
 sys.path.insert(0, str(ENVS))
+from common import check_source, constant_of  # noqa: E402
 from download_models import HAMER_REVISION, SOURCE, SOURCE_REVISION, verify_models  # noqa: E402
 from tolerance import frame_counts_match  # noqa: E402
 
@@ -50,36 +50,6 @@ HAMER = SOURCE / "third-party" / "hamer"
 DYN = SOURCE / "dyn-hamr"
 SEQ = "clip"  # upstream names its files after the video; the staged video is always input.mp4
 SMOOTH_ITERS = 300  # upstream's final smooth-fit iteration, the result file it names
-FILLED_CONFIDENCE_NOTE = "frames between detections are interpolated by upstream, see backends/dynhamr.py"
-
-
-def constant_of(env: str, module_name: str, name: str) -> str:
-    """A constant of another env's module, imported by path (the envs share no package)."""
-    shadowed = {key: sys.modules.pop(key) for key in ("download_models", "stage") if key in sys.modules}
-    sys.path.insert(0, str(ENVS / env))
-    try:
-        spec = importlib.util.spec_from_file_location(f"{env}_{module_name}", ENVS / env / f"{module_name}.py")
-        module = importlib.util.module_from_spec(spec)
-        assert spec.loader is not None
-        spec.loader.exec_module(module)
-        return getattr(module, name)
-    finally:
-        sys.path.remove(str(ENVS / env))
-        for key in ("download_models", "stage"):
-            sys.modules.pop(key, None)
-        sys.modules.update(shadowed)
-
-
-def check_source(path: Path, revision: str, name: str) -> None:
-    try:
-        head = subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
-        changes = subprocess.check_output(
-            ["git", "-C", str(path), "status", "--porcelain", "--untracked-files=no"], text=True
-        )
-    except (FileNotFoundError, subprocess.CalledProcessError) as error:
-        raise RuntimeError(f"Cannot check the {name} source: {path} must be a git checkout") from error
-    if head != revision or changes:
-        raise ValueError(f"{name} source must be the unmodified revision {revision}: git submodule update --init")
 
 
 def run(command: list[str], cwd: Path, env: dict | None = None) -> None:
@@ -102,7 +72,7 @@ def main() -> None:
     timings: dict[str, float] = {}
     started = time.perf_counter()
 
-    check_source(SOURCE, SOURCE_REVISION, "Dyn-HaMR")
+    check_source(SOURCE, SOURCE_REVISION, "Dyn-HaMR", allow_untracked=True)  # the _DATA link setup puts there
     check_source(HAMER, HAMER_REVISION, "HaMeR (Dyn-HaMR fork)")
     bad = verify_models(models)
     if bad:
@@ -124,10 +94,14 @@ def main() -> None:
         camera_focal_given = bool(cam["focal_given"])
         camera_extras = json.loads(str(cam["extras"]))
         camera_timings = json.loads(str(cam["timings"]))
-    if len(camera_c2w) < staged:  # hold the last pose over a short tail
-        camera_c2w = np.concatenate([camera_c2w, np.repeat(camera_c2w[-1:], staged - len(camera_c2w), axis=0)])
-        camera_valid = np.concatenate([camera_valid, np.zeros(staged - len(camera_valid), bool)])
-    camera_c2w, camera_valid = camera_c2w[:staged], camera_valid[:staged]
+
+    def on_frames(count: int) -> tuple[np.ndarray, np.ndarray]:
+        """The camera on `count` frames: cut, or the last pose held over a short tail (marked not covered)."""
+        poses = np.concatenate([camera_c2w, np.repeat(camera_c2w[-1:], max(count - len(camera_c2w), 0), axis=0)])
+        covered = np.concatenate([camera_valid, np.zeros(max(count - len(camera_valid), 0), bool)])
+        return poses[:count], covered[:count]
+
+    camera_c2w, camera_valid = on_frames(staged)
 
     # Upstream's data layout, under the result folder: root/videos/<seq>.mp4, root/images/<seq>/, root/dynhamr/...
     root = out / "root"
@@ -154,7 +128,7 @@ def main() -> None:
     cameras = root / "dynhamr" / "cameras" / SEQ / "shot-0"
     if not (cameras / "cameras.npz").is_file():
         cameras.mkdir(parents=True, exist_ok=True)
-        w2c = np.linalg.inv(camera_c2w[:n])
+        w2c = np.linalg.inv(on_frames(n)[0])  # one row per extracted frame (the count may differ from staged)
         np.savez(cameras / "cameras.npz", height=float(height), width=float(width), focal=float(intrinsics[:2].mean()),
                  intrins=np.tile(intrinsics.astype(np.float32), (n, 1)), w2c=w2c.astype(np.float32))  # fmt: skip
 
@@ -180,9 +154,10 @@ def main() -> None:
     #    used; ViPE is not run again). Hydra writes under --out.
     logs = out / "logs"
     run_dir = logs / "video-custom" / "run" / f"{SEQ}-all-shot-0-0--1"
-    results = sorted(run_dir.glob(f"smooth_fit/{SEQ}_*_world_results.npz"))
+    # Upstream writes intermediate results every few iterations; only the final iteration's file means finished.
+    final = run_dir / "smooth_fit" / f"{SEQ}_{SMOOTH_ITERS:06d}_world_results.npz"
     start = time.perf_counter()
-    if not results:
+    if not final.is_file():
         # Upstream resumes from the checkpoints it writes every iteration, and a resumed run loses the parameters'
         # gradients (`element 0 of tensors does not require grad`): an unfinished run starts over.
         if run_dir.is_dir():
@@ -191,11 +166,9 @@ def main() -> None:
         run([sys.executable, "-u", "run_opt.py", "data=video_vipe", f"data.root={root}", f"data.seq={SEQ}",
              f"data.vipe_dir={stage}", "run_opt=True", "run_vis=False", "run_prior=False", "is_static=False",
              f"log_root={logs}", "exp_name=run", "gpu=0"], cwd=DYN, env=env)  # fmt: skip
-        results = sorted(run_dir.glob(f"smooth_fit/{SEQ}_*_world_results.npz"))
-        if not results:
-            raise RuntimeError(f"Dyn-HaMR wrote no smooth-fit result under {run_dir}")
+        if not final.is_file():
+            raise RuntimeError(f"Dyn-HaMR did not finish its smooth fit: {final} is missing")
     timings["optim_s"] = time.perf_counter() - start
-    final = results[-1]
     print(f"==> Reading {final.name}", flush=True)
     res = {key: np.asarray(value) for key, value in np.load(final, allow_pickle=True).items()}
     track_info = json.loads((run_dir / "track_info.json").read_text())

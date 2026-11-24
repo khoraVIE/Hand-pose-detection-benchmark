@@ -19,7 +19,6 @@ The model takes no intrinsics and predicts a scene up to one global scale. This 
 import argparse
 import json
 import math
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -27,7 +26,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backends/envs: the shared tolerance module
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backends/envs: the shared helper modules
+from common import check_installed_revision, check_source  # noqa: E402
 from download_models import SOURCE, SOURCE_REVISION, verify_models  # noqa: E402
 from tolerance import frame_counts_match  # noqa: E402
 
@@ -56,13 +56,8 @@ def main() -> None:
     video, out, models = args.video.resolve(), args.out.resolve(), args.models.resolve()
     timings: dict[str, float] = {}
 
-    try:
-        revision = subprocess.check_output(["git", "-C", str(SOURCE), "rev-parse", "HEAD"], text=True).strip()
-        changes = subprocess.check_output(["git", "-C", str(SOURCE), "status", "--porcelain"], text=True)
-    except (FileNotFoundError, subprocess.CalledProcessError) as error:
-        raise RuntimeError(f"Cannot check the LingBot-Map source: {SOURCE} must be a git checkout") from error
-    if revision != SOURCE_REVISION or changes:
-        raise ValueError(f"LingBot-Map source must be the unmodified revision {SOURCE_REVISION}")
+    check_source(SOURCE, SOURCE_REVISION, "LingBot-Map")
+    check_installed_revision(Path(sys.executable).resolve().parents[1], SOURCE_REVISION, "LingBot-Map")
     bad = verify_models(models)
     if bad:
         raise ValueError(f"LingBot-Map weights missing or changed ({', '.join(bad)}); run download_models.py")

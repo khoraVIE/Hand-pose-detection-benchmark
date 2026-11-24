@@ -40,7 +40,7 @@ fi
 
 # Put the environment's values back: `JOB_LAUNCHER="" bash scripts/run.sh ...` runs the job here even when
 # config.local.sh names a scheduler.
-for _setting in "${_CONFIG_FROM_ENV[@]}"; do
+for _setting in "${_CONFIG_FROM_ENV[@]+"${_CONFIG_FROM_ENV[@]}"}"; do  # an empty array is fine on bash < 4.4
   export "${_setting}"
 done
 unset _name _setting _CONFIG_FROM_ENV

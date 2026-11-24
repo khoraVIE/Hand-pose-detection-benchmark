@@ -25,7 +25,8 @@ import numpy as np
 from backends.base import JobBackend
 from backends.envs.ace.download_models import SOURCE_REVISION
 from backends.envs.tolerance import frame_counts_match
-from backends.hawor import pinhole_focal
+from backends.hawor import UPSTREAM_SLAM_BUFFER, pinhole_focal
+from backends.hawor import job_recipe as hawor_job_recipe
 from data_provider.base import Clip
 from pose_format import ClipPose, HandPose, validate
 
@@ -56,7 +57,10 @@ class AceBackend(JobBackend):
         if pinhole_focal(clip) is None or any(source.get(key) is None for key in ("cx", "cy")):
             raise ValueError(f"{clip.clip_id}: the ACE backends need a pinhole calibration (fx, fy, cx, cy)")
         intrinsics = ",".join(f"{float(source[key]):.4f}" for key in ("fx", "fy", "cx", "cy"))
-        return ["--intrinsics", intrinsics, "--stages", str(work.parent / "_stages")]
+        args = ["--intrinsics", intrinsics, "--stages", str(work.parent / "_stages")]
+        if self.camera == "hawor":  # the hawor backend's own job folder, next to this one, named by its recipe
+            args += ["--hawor-job", f"hawor-{hawor_job_recipe(UPSTREAM_SLAM_BUFFER)}"]
+        return args
 
     def read_export(self, export: Path, clip: Clip) -> ClipPose:
         with np.load(export, allow_pickle=False) as data:

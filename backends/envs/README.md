@@ -91,7 +91,8 @@ bash backends/envs/vipe/setup_env.sh                 # CUDA 12.8 toolkit (conda)
 ViPE's CUDA extension needs a CUDA 12.8 toolkit that matches its torch build, so `setup_env.sh` creates one in a
 conda env (`data/envs/vipe-cuda`) and compiles the extension from a copy of the pinned source for sm 8.0 and 9.0.
 One upstream dependency, a withdrawn pre-release of `gtsam-develop`, is left out: only the long-sequence pose graph
-(`pose_only_long`, not used here) imports it. ViPE's weights (DROID, GeoCalib, SAM, DeAOT, GroundingDINO, UniDepth,
+(`pose_only_long`, not used here) imports it. The env records the checkout revision it was built from (`source-revision`), which the stage checks
+against the pin. ViPE's weights (DROID, GeoCalib, SAM, DeAOT, GroundingDINO, UniDepth,
 BERT) download at first use into `data/models/vipe`; the compute node needs network access once. Frames wider than
 960 px are downscaled before SLAM (which works at about 512x384) because upstream keeps every frame in host memory.
 
@@ -103,7 +104,7 @@ bash backends/envs/lingbot/setup_env.sh              # env -> data/envs/lingbot 
 python backends/envs/lingbot/download_models.py      # weights -> data/models/lingbot (4.3 GB)
 ```
 
-Pure Python: attention runs through PyTorch (`use_sdpa`), not FlashInfer, so nothing is compiled. The stage runs
+Pure Python: attention runs through PyTorch (`use_sdpa`), not FlashInfer, so nothing is compiled. The env records the checkout revision it was built from, checked by the stage. The stage runs
 upstream's streaming mode (8 scale frames, then one frame at a time with the KV cache, keyframes every
 ceil(n / 320) frames so the cache stays within the training length). The model predicts the camera up to one global
 scale and takes no intrinsics; `backends/envs/hawor/metric_scale.py` (Metric3D in the HaWoR env, with the clip's

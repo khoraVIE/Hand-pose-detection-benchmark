@@ -5,8 +5,11 @@
 Wraps the pinned upstream (third_party/ACE-Ego-Hand, with the Wan2.2 backbone code of third_party/VideoX-Fun)
 without changing it: the calibrated (K-given) checkpoint, upstream's inference settings (tiled 22-latent windows,
 frames downscaled to 832 px wide, DiT block 15), as `infer_video.py` runs them, with one difference: the clip is
-processed in chunks of `--chunk` frames (a multiple of 81, upstream's window stride, so the windows fall where a
-whole-clip run would put them) because upstream encodes the whole video at once and a 7,000-frame clip does not fit.
+processed in chunks of `--chunk` frames (a multiple of 81, upstream's window stride) because upstream encodes the
+whole video at once and a 7,000-frame clip does not fit. Each chunk is encoded and windowed on its own, so near a
+chunk boundary a frame may fall into a different window than in a whole-clip run (the causal VAE starts each chunk
+on its own latent, and upstream's window anchors drift by one latent every four segments): the predictions are
+upstream's settings, not byte-identical to one whole-clip pass. The chunk size is part of the stage's inputs.
 
 Both hand slots are predicted on every frame (slot 0 left, slot 1 right), in camera space. Nothing is gated here:
 `exists_2d` is the model's in-frame presence, the adapter (backends/ace.py) decides the threshold. The joints are
@@ -16,7 +19,6 @@ MANO-21 in OpenPose order from upstream's MANO forward on the predicted paramete
 import argparse
 import json
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -25,7 +27,8 @@ import cv2
 import numpy as np
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backends/envs: the shared tolerance module
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backends/envs: the shared helper modules
+from common import check_source  # noqa: E402
 from download_models import SOURCE, SOURCE_REVISION, VIDEOX_REVISION, verify_models  # noqa: E402
 from tolerance import frame_counts_match  # noqa: E402
 
@@ -39,22 +42,6 @@ ENCODE_W = 832  # upstream downscales wider frames to this
 SEGMENT = 81  # pixel frames per upstream window stride
 DEFAULT_CHUNK = 5 * SEGMENT
 MANO_BATCH = 512
-
-
-def check_source(path: Path, revision: str, name: str) -> None:
-    """The recipe is the pinned source; refuse to run anything else under its name."""
-    try:
-        head = subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
-        # Untracked files are allowed: download_models.py and setup_env.sh put links in the ACE checkout.
-        changes = subprocess.check_output(
-            ["git", "-C", str(path), "status", "--porcelain", "--untracked-files=no"], text=True
-        )
-    except (FileNotFoundError, subprocess.CalledProcessError) as error:
-        raise RuntimeError(
-            f"Cannot check the {name} source: {path} must be a git checkout and git on the PATH"
-        ) from error
-    if head != revision or changes:
-        raise ValueError(f"{name} source must be the unmodified revision {revision}: git submodule update --init")
 
 
 def encode_size(width: int, height: int) -> tuple[int, int]:
@@ -94,7 +81,7 @@ def main() -> None:
         raise ValueError("--intrinsics needs positive focal lengths")
     timings: dict[str, float] = {}
 
-    check_source(SOURCE, SOURCE_REVISION, "ACE-Ego-Hand")
+    check_source(SOURCE, SOURCE_REVISION, "ACE-Ego-Hand", allow_untracked=True)  # the links setup puts there
     check_source(VIDEOX, VIDEOX_REVISION, "VideoX-Fun")
     bad = verify_models(models)
     if bad:

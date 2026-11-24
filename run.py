@@ -15,8 +15,8 @@ changes how the export is read (`--tag mint_p02 --opt presence_threshold=0.2`) r
 backends that share a stage find each other's files next to their own.
 
 Then score them with `python -m exp.evaluate` (same --tag, --dataset and --clips). A clip that already has a
-prediction is skipped; --overwrite runs it again from an empty job folder (deleting the shared job), so its wall
-time is a full run's.
+prediction is skipped; --overwrite runs it again from an empty job folder (deleting this backend's job in the
+shared clip folder, nothing else), so its wall time is a full run's.
 """
 
 import argparse
@@ -29,9 +29,11 @@ from pathlib import Path
 
 import yaml
 
-from backends import BACKENDS
+from backends import BACKENDS, JobBackend
 from data_provider import DATASETS, open_dataset, select_clips
 from pose_format import save
+
+REPO = Path(__file__).resolve().parent
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -43,6 +45,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default="out", help="folder for predictions and job files")
     parser.add_argument("--tag", default=None, help="name of this run in out/ and results/ (default: the backend)")
     parser.add_argument("--job-cmd", default=None, help="job command, e.g. to wrap the backend's launcher in srun")
+    parser.add_argument(
+        "--job-launcher", default=None, help="prefix put in front of the backend's own launcher (JOB_LAUNCHER)"
+    )
     parser.add_argument("--opt", action="append", default=[], metavar="KEY=VALUE", help="a backend setting")
     parser.add_argument("--overwrite", action="store_true", help="run clips again that already have a prediction")
     parser.add_argument("--dry-run", action="store_true", help="print what would run, touch nothing")
@@ -51,6 +56,8 @@ def main(argv: list[str] | None = None) -> int:
     options = {key: yaml.safe_load(value) for key, value in (item.split("=", 1) for item in args.opt)}
     if args.job_cmd:
         options["cmd"] = args.job_cmd
+    elif args.job_launcher and hasattr(BACKENDS[args.backend], "default_cmd"):
+        options["cmd"] = f"{args.job_launcher} {REPO / BACKENDS[args.backend].default_cmd}"
     backend = BACKENDS[args.backend](**options)
     dataset = open_dataset(args.dataset, args.data_root)
     clip_ids = select_clips(dataset, args.clips)
@@ -71,8 +78,8 @@ def main(argv: list[str] | None = None) -> int:
         if pose_file.is_file() and not args.overwrite:
             print(f"[{clip_id}] has a prediction, skipped (--overwrite to run it again)")
             continue
-        if args.overwrite and work.is_dir():
-            shutil.rmtree(work)
+        if args.overwrite and isinstance(backend, JobBackend):
+            shutil.rmtree(backend.paths(work)[0], ignore_errors=True)  # this backend's job; the clip's others stay
         started = time.time()
         try:
             clip = dataset.load_clip(clip_id)

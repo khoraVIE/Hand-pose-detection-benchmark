@@ -81,10 +81,6 @@ parse_args() {
   [[ -n "${BACKEND}" ]] || die_usage "--backend is required"
   [[ -n "${DATASET}" ]] || die_usage "--dataset is required"
   TAG="${TAG:-${BACKEND}}"
-  # The backend's own launcher, behind JOB_LAUNCHER when the config names one.
-  if [[ -z "${JOB_CMD}" && -n "${JOB_LAUNCHER}" ]]; then
-    JOB_CMD="${JOB_LAUNCHER} backends/envs/${BACKEND}/run_job.sh"
-  fi
 }
 
 # The predictions: one canonical pose file per clip under out/<tag>/<dataset>/.
@@ -101,8 +97,11 @@ run_backend() {
   for opt in "${OPTS[@]+"${OPTS[@]}"}"; do
     command+=(--opt "${opt}")
   done
+  # --job-cmd replaces the backend's launcher; otherwise JOB_LAUNCHER (the config) goes in front of it.
   if [[ -n "${JOB_CMD}" ]]; then
     command+=(--job-cmd "${JOB_CMD}")
+  elif [[ -n "${JOB_LAUNCHER}" ]]; then
+    command+=(--job-launcher "${JOB_LAUNCHER}")
   fi
   if [[ "${DRY_RUN}" -eq 1 ]]; then
     command+=(--dry-run)

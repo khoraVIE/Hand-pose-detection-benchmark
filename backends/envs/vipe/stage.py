@@ -28,7 +28,8 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backends/envs: the shared tolerance module
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backends/envs: the shared helper modules
+from common import check_installed_revision, check_source  # noqa: E402
 from tolerance import frame_counts_match  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[3]
@@ -37,16 +38,6 @@ SOURCE_REVISION = "ead2e008bc055310121736a49ff306bba50d10dc"  # third_party/vipe
 PIPELINE = "default"
 DEFAULT_MAX_WIDTH = 960
 STAGE_RECIPE = f"vipe-{PIPELINE}-{SOURCE_REVISION[:7]}"  # the stage folder's name under a clip's _stages
-
-
-def check_source() -> None:
-    try:
-        head = subprocess.check_output(["git", "-C", str(SOURCE), "rev-parse", "HEAD"], text=True).strip()
-        changes = subprocess.check_output(["git", "-C", str(SOURCE), "status", "--porcelain"], text=True)
-    except (FileNotFoundError, subprocess.CalledProcessError) as error:
-        raise RuntimeError(f"Cannot check the ViPE source: {SOURCE} must be a git checkout") from error
-    if head != SOURCE_REVISION or changes:
-        raise ValueError(f"ViPE source must be the unmodified revision {SOURCE_REVISION}")
 
 
 def downscale(video: Path, target: Path, width: int, height: int, max_width: int, rate: float) -> tuple[Path, float]:
@@ -77,7 +68,8 @@ def main() -> None:
     args = parser.parse_args()
     video, out, models = args.video.resolve(), args.out.resolve(), args.models.resolve()
     timings: dict[str, float] = {}
-    check_source()
+    check_source(SOURCE, SOURCE_REVISION, "ViPE")
+    check_installed_revision(Path(sys.executable).resolve().parents[1], SOURCE_REVISION, "ViPE")  # the installed copy
 
     info = json.loads(video.with_suffix(".json").read_text())
     staged, width, height = int(info["n_frames"]), int(info["width"]), int(info["height"])

@@ -70,6 +70,8 @@ main() {
   else
     uv pip freeze --python "${python}" >"${ENV_DIR}/requirements-installed.txt"
   fi
+  # The job checks this against its pin: the env runs the installed copy, not the checkout.
+  run bash -c "git -C '${SOURCE}' rev-parse HEAD > '${ENV_DIR}/source-revision'"
   echo "==> LingBot-Map environment: ${ENV_DIR}"
 }
 

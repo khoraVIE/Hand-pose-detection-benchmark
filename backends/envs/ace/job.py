@@ -10,7 +10,7 @@ camera stage of a clip is reused by whatever needs it:
     ace-hands-<recipe>/hands.npz      backends/envs/ace/hands.py (this env)
     vipe-<recipe>/camera.npz          backends/envs/vipe/run_stage.sh (the ViPE env)
     lingbot-<recipe>/camera.npz       backends/envs/lingbot/run_stage.sh (the LingBot-Map env, then Metric3D)
-    hawor-cam-<recipe>/camera.npz     read from the HaWoR backend's job next door (run first if it is missing)
+    hawor-cam-<recipe>/camera.npz     read from the HaWoR backend's job next door (`--hawor-job`; run first if missing)
 
 A finished stage is not run again. The export (`khora_ace_v1`, read by backends/ace.py) keeps the hands in camera
 space with the camera trajectory next to them; the adapter does the world transform and the presence gating:
@@ -28,7 +28,6 @@ space with the camera trajectory next to them; the adapter does the world transf
 """
 
 import argparse
-import importlib.util
 import json
 import subprocess
 import sys
@@ -40,28 +39,8 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[3]
 ENVS = REPO / "backends" / "envs"
 sys.path.insert(0, str(ENVS))
+from common import constant_of  # noqa: E402
 from download_models import SOURCE_REVISION as ACE_REVISION  # noqa: E402
-
-
-def constant_of(env: str, module_name: str, name: str) -> str:
-    """A constant of another env's module (its stage recipe or source pin), imported by path: the envs share no
-    package, each runs in its own interpreter."""
-    path = ENVS / env / f"{module_name}.py"
-    # Every env folder has its own download_models.py: keep this one's out of the way while the other loads.
-    shadowed = {key: sys.modules.pop(key) for key in ("download_models", "stage") if key in sys.modules}
-    sys.path.insert(0, str(ENVS / env))
-    try:
-        spec = importlib.util.spec_from_file_location(f"{env}_{module_name}", path)
-        module = importlib.util.module_from_spec(spec)
-        assert spec.loader is not None
-        spec.loader.exec_module(module)
-        return getattr(module, name)
-    finally:
-        sys.path.remove(str(ENVS / env))
-        for key in ("download_models", "stage"):
-            sys.modules.pop(key, None)
-        sys.modules.update(shadowed)
-
 
 HANDS_RECIPE = f"k-{ACE_REVISION[:7]}-tiled-w832"  # the calibrated checkpoint, upstream's inference settings
 CAMERA_RECIPES = {
@@ -89,10 +68,10 @@ def quaternion_to_matrix(q: np.ndarray) -> np.ndarray:
     )
 
 
-def hawor_camera(video: Path, stage: Path, intrinsics: np.ndarray, staged: int, info: dict) -> None:
+def hawor_camera(video: Path, stage: Path, job: Path, intrinsics: np.ndarray, staged: int, info: dict) -> None:
     """The HaWoR backend's camera (masked DROID-SLAM, Metric3D scale) as a camera stage: read from its job folder next
-    door, running that job first when it is missing (the same job the `hawor` backend runs, so its result is shared)."""
-    job = stage.parent.parent / f"hawor-v1-{constant_of('hawor', 'download_models', 'SOURCE_REVISION')[:7]}"
+    door (`job`, named by the adapter from the hawor backend's recipe), running that job first when it is missing (the
+    same job the `hawor` backend runs, so its result is shared)."""
     slam_dir = job / "result" / "input" / "SLAM"
     if not any(slam_dir.glob("hawor_slam_w_scale_*.npz")):
         run([str(ENVS / "hawor" / "run_job.sh"), "--video", str(video), "--out", str(job / "result"), "--focal",
@@ -108,7 +87,10 @@ def hawor_camera(video: Path, stage: Path, intrinsics: np.ndarray, staged: int, 
     camera[:n, :3, 3] = traj[:n, :3] * scale
     valid = np.zeros(staged, bool)
     valid[:n] = np.isfinite(traj[:n]).all(axis=1)
-    camera[~valid] = camera[valid][-1] if valid.any() else np.eye(4)
+    if not valid.any():
+        raise RuntimeError(f"{slam_file}: no finite camera pose")
+    covered = np.flatnonzero(valid)  # frames SLAM did not cover take the nearest covered pose
+    camera = camera[covered[np.abs(np.arange(staged)[:, None] - covered[None, :]).argmin(axis=1)]]
     stage.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         stage / "camera.npz",
@@ -133,6 +115,7 @@ def main() -> None:
     parser.add_argument("--intrinsics", required=True, help="fx,fy,cx,cy of the clip, in its own pixels")
     parser.add_argument("--stages", type=Path, required=True, help="the clip's shared stage folder")
     parser.add_argument("--chunk", type=int, default=None, help="frames per hand-stage pass (hands.py --chunk)")
+    parser.add_argument("--hawor-job", default=None, help="--camera hawor: the hawor backend's job folder name")
     args = parser.parse_args()
     video, out, stages = args.video.resolve(), args.out.resolve(), args.stages.resolve()
     intrinsics = np.array([float(value) for value in args.intrinsics.split(",")])
@@ -153,7 +136,9 @@ def main() -> None:
     camera_dir = stages / CAMERA_RECIPES[args.camera]()
     if not (camera_dir / "camera.npz").is_file():
         if args.camera == "hawor":
-            hawor_camera(video, camera_dir, intrinsics, staged, info)
+            if not args.hawor_job:
+                raise ValueError("--camera hawor needs --hawor-job (backends/ace.py passes it)")
+            hawor_camera(video, camera_dir, stages.parent / args.hawor_job, intrinsics, staged, info)
         else:
             run([str(ENVS / args.camera / "run_stage.sh"), "--video", str(video), "--out", str(camera_dir),
                  "--intrinsics", args.intrinsics])  # fmt: skip

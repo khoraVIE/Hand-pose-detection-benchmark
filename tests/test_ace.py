@@ -42,6 +42,7 @@ def test_job_args_pass_the_calibration_and_the_shared_stage_folder(dataset: ToyD
     assert AceVipeBackend().job_args(clip, work) == [
         "--intrinsics", "50.0000,50.0000,32.0000,24.0000", "--stages", str(work.parent / "_stages")
     ]  # fmt: skip
+    assert AceHaworBackend().job_args(clip, work)[-2:] == ["--hawor-job", "hawor-v1-66c7d41"]
     with pytest.raises(ValueError, match="calibration"):
         AceVipeBackend().job_args(Clip(**{**clip.__dict__, "intrinsics": None}), work)
 

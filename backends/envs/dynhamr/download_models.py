@@ -19,17 +19,18 @@ distribute: register at https://mano.is.tue.mpg.de/; the pickle must be a plain-
 """
 
 import argparse
-import hashlib
-import json
 import pickle
 import shutil
-import subprocess
+import sys
 import tarfile
 from pathlib import Path
 
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backends/envs: the shared helper modules
+from common import download, read_manifest, sha256, write_manifest  # noqa: E402
+
 SOURCE = REPO / "third_party" / "Dyn-HaMR"
 SOURCE_REVISION = "fa9cd7412c205fd15ee4139c8caacf79bf6167e6"  # third_party/Dyn-HaMR
 HAMER_REVISION = "2a5b8ee852d87fdb56d65df7fb0e473c0d4f7648"  # third_party/Dyn-HaMR/third-party/hamer
@@ -49,34 +50,6 @@ DETECTOR_URL = "https://huggingface.co/spaces/rolpotamias/WiLoR/resolve/main/pre
 DETECTOR_SHA256 = "5ef3df44e42d2db52d4ffe91f83a22ce9925e2acc9abebf453f2c5d22e380033"
 MANO_FILE = "data/mano/MANO_RIGHT.pkl"
 BMC_FILES = ("bone_len_max", "bone_len_min", "curvatures_max", "curvatures_min", "PHI_max", "PHI_min", "CONVEX_HULLS")
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
-def read_manifest(models: Path) -> dict:
-    try:
-        return json.loads((models / "manifest.json").read_text())
-    except (OSError, ValueError):
-        return {}
-
-
-def download(url: str, target: Path, digest: str | None) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    partial = target.with_suffix(target.suffix + ".part")
-    subprocess.run(
-        ["curl", "--fail", "--location", "--retry", "3", "--continue-at", "-", "--output", str(partial), url],
-        check=True,
-    )
-    if digest is not None and sha256(partial) != digest:
-        partial.unlink()
-        raise ValueError(f"{target.name}: checksum mismatch; the download was discarded, run this script again")
-    partial.replace(target)
 
 
 def verify_models(models: Path) -> list[str]:
@@ -144,7 +117,7 @@ def main() -> None:
                 with tar.extractfile(member) as source, target.open("wb") as sink:
                     shutil.copyfileobj(source, sink)
                 files[name] = dict(size=target.stat().st_size, archive=ARCHIVE, archive_sha256=ARCHIVE_SHA256)
-        (models / "manifest.json").write_text(json.dumps(manifest, indent=2))
+        write_manifest(models, manifest)
     else:
         print("==> HaMeR weights already in place")
 
@@ -159,7 +132,7 @@ def main() -> None:
             print("==> Downloading the hand detector (51 MB)...")
             download(DETECTOR_URL, detector, DETECTOR_SHA256)
         files[DETECTOR] = dict(sha256=DETECTOR_SHA256, size=detector.stat().st_size, url=DETECTOR_URL)
-        (models / "manifest.json").write_text(json.dumps(manifest, indent=2))
+        write_manifest(models, manifest)
 
     print(f"==> Copying MANO_RIGHT.pkl from {args.mano_source}...")
     source = args.mano_source / "MANO_RIGHT.pkl"
