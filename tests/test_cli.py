@@ -54,8 +54,10 @@ def test_evaluate_writes_per_clip_csv_and_summary(tmp_path: Path, monkeypatch: p
     rows = (tmp_path / "results/toy_backend/egodex/leaderboard.csv").read_text().splitlines()
     assert rows[0].startswith("clip_id,") and rows[1].startswith("toy-000,") and len(rows) == 2
 
-    # The leaderboard picks the summary up as a row; a metric the run lacks (the toy clip is shorter than the 1 s
-    # of the RPE) and every method without a summary stay TODO.
+    # The leaderboard shows the study's methods (the toy backend stands in for one; a tag outside the study, such
+    # as a study variant, gets no row); a metric the run lacks (the toy clip is shorter than the 1 s of the RPE) and
+    # every method without a summary stay TODO.
+    monkeypatch.setattr(leaderboard, "STUDY", ("toy_backend", "mint", "hawor"))
     readme = tmp_path / "README.md"
     readme.write_text(f"intro\n{leaderboard.START}\nold\n{leaderboard.END}\noutro\n")
     args = ["--results", str(tmp_path / "results"), "--readme", str(readme)]
