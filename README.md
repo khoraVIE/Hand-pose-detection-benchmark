@@ -11,8 +11,8 @@ file:
 - a **dataset** (`data_provider/<name>.py`) turns its own storage into clips and ground truth,
 - everything else (`run.py`, the metrics, the leaderboard) only knows those two interfaces.
 
-> **Status: work in progress.** The pose format, both datasets, the metrics and two backends (MINT, HaWoR) are in
-> place and benchmarked. The other backends are `TODO`. See [Roadmap](#roadmap).
+> **Status: work in progress.** The pose format, both datasets, the metrics and all six backends are in place and
+> benchmarked on the first (small) leaderboard sets. See [Roadmap](#roadmap) for what comes next.
 
 ## Leaderboard
 
@@ -28,7 +28,7 @@ edit them by hand.
 |---|---|---|---|---|---|---|---|---|---|
 | `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 20 | **10.4** 🏆 | 22.1 | 0.69 | **0.006** 🏆 | 0.990 | 3.37 | NVIDIA H100 80GB HBM3 |
 | `hawor` | `v1-66c7d41-fill0p3` | 19 | 11.5 | 24.5 | 0.46 | 0.010 | **1.000** 🏆 | 13.52 | NVIDIA A100-SXM4-40GB |
-| `dynhamr` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 20 | 13.1 | 29.1 | **0.39** 🏆 | 0.016 | 0.998 | 33.55 | NVIDIA A100-SXM4-40GB |
 | `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 20 | 10.8 | **22.0** 🏆 | **0.39** 🏆 | 0.009 | 0.990 | 6.11 | NVIDIA A100-SXM4-40GB |
 | `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 19 | 10.9 | 22.1 | 0.46 | 0.010 | 0.989 | 7.44 | NVIDIA A100-SXM4-40GB |
 | `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 20 | 10.8 | **22.0** 🏆 | 0.69 | 0.009 | 0.990 | 8.88 | NVIDIA A100-SXM4-40GB |
@@ -37,9 +37,9 @@ edit them by hand.
 
 | Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
 |---|---|---|---|---|---|---|---|---|---|
-| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 5 | **8.8** 🏆 | **22.3** 🏆 | 14.23 | 0.033 | **0.967** 🏆 | 2.29 | NVIDIA H100 80GB HBM3 |
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 5 | **8.8** 🏆 | **22.3** 🏆 | 14.23 | 0.033 | 0.967 | 2.29 | NVIDIA H100 80GB HBM3 |
 | `hawor` | `v1-66c7d41-fill0p3` | 5 | 11.9 | 44.7 | 10.99 | 0.029 | 0.950 | 5.81 | NVIDIA A100-SXM4-40GB |
-| `dynhamr` | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 5 | 10.8 | 46.8 | 16.61 | 0.058 | **0.999** 🏆 | 6.17 | NVIDIA A100-SXM4-40GB |
 | `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 5 | 9.8 | 23.0 | 16.61 | **0.018** 🏆 | 0.938 | 3.20 | NVIDIA A100-SXM4-40GB |
 | `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 5 | 9.8 | 23.0 | 10.99 | 0.029 | 0.938 | 1.53 | NVIDIA A100-SXM4-40GB |
 | `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 5 | 9.8 | 23.0 | **0.93** 🏆 | 0.026 | 0.938 | 5.78 | NVIDIA A100-SXM4-40GB |
@@ -86,6 +86,11 @@ How to read it:
 - On aria, ViPE (`ace_vipe`) loses the camera on one clip (`2025-11-16-04-55-00`: rotation error 82°, path three
   times the truth), which the camera columns average over; LingBot-Map (`ace_lingbot`) keeps every aria clip under
   2° and is the only camera stage that works on the piano clip.
+- `dynhamr` optimises a global scale on ViPE's camera translation together with the hands; that scale comes out
+  negative on 10 of the 20 EgoDex clips and 2 of the 5 aria clips (the camera path flips, which the RPE column shows
+  against `ace_vipe`, the same camera unscaled), and the optimisation diverges on one aria clip (hands 1.7 m off,
+  RA-MPJPE 82 mm) that dominates its aria RA-MPJPE. Its cost is the per-clip optimisation (300 L-BFGS iterations over
+  the whole clip), not the per-frame model.
 
 ### Studies
 
@@ -279,10 +284,10 @@ Not in git: `data/` (datasets, weights, envs) and `out/` (predictions, job files
 | ACE-Ego-Hand (three camera variants), Dyn-HaMR: adapters, envs, jobs (`backends/envs/ace`, `vipe`, `lingbot`, `dynhamr`); upstream as pinned submodules | ✅ done |
 | The `leaderboard` clip sets (first version: 20 EgoDex episodes, 5 aria episodes) | ✅ done |
 | Leaderboard runs: MINT, HaWoR | ✅ done |
-| Leaderboard runs: the other methods, on the same clips | ⬜ todo |
+| Leaderboard runs: Dyn-HaMR, the three ACE-Ego-Hand variants, on the same clips | ✅ done |
 | Larger `leaderboard` sets (more episodes, more tasks, more aria recordings) | ⬜ todo |
-| Studies: MINT presence threshold, MINT focal correction, HaWoR infilled frames | ✅ done (`results/<backend>/studies.md`) |
-| Studies: HaWoR SLAM buffer, ACE presence threshold, Dyn-HaMR interpolated frames | ⬜ todo |
+| Studies: MINT presence threshold and focal correction, HaWoR infilled frames, ACE presence threshold, Dyn-HaMR interpolated frames | ✅ done (`results/<backend>/studies.md`) |
+| Studies: HaWoR SLAM keyframe buffer (a new run) | ⬜ todo |
 | `tutorial/` notebooks: read the results, add your own backend, MINT tuning | ⬜ todo |
 | Licence, and a licence table for the upstream methods | ⬜ todo |
 
