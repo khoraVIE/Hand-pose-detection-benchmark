@@ -57,7 +57,7 @@ def main() -> None:
     timings: dict[str, float] = {}
 
     check_source(SOURCE, SOURCE_REVISION, "LingBot-Map")
-    check_installed_revision(Path(sys.executable).resolve().parents[1], SOURCE_REVISION, "LingBot-Map")
+    check_installed_revision(Path(sys.prefix), SOURCE_REVISION, "LingBot-Map")  # sys.prefix is the venv
     bad = verify_models(models)
     if bad:
         raise ValueError(f"LingBot-Map weights missing or changed ({', '.join(bad)}); run download_models.py")

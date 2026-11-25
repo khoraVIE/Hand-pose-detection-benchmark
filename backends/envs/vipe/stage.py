@@ -69,7 +69,7 @@ def main() -> None:
     video, out, models = args.video.resolve(), args.out.resolve(), args.models.resolve()
     timings: dict[str, float] = {}
     check_source(SOURCE, SOURCE_REVISION, "ViPE")
-    check_installed_revision(Path(sys.executable).resolve().parents[1], SOURCE_REVISION, "ViPE")  # the installed copy
+    check_installed_revision(Path(sys.prefix), SOURCE_REVISION, "ViPE")  # sys.prefix is the venv, the installed copy
 
     info = json.loads(video.with_suffix(".json").read_text())
     staged, width, height = int(info["n_frames"]), int(info["width"]), int(info["height"])
