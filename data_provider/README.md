@@ -13,23 +13,44 @@ sources, under their own terms.
 
 ## Download
 
-**EgoDex.** One folder per task, each a LeRobot dataset holding every episode of that task. Download the tasks
-your clip set needs (the task is the middle of the clip id, `egodex-test-<task>-ep<NNN>`):
+**Both leaderboard sets in one place.** The team's Hugging Face dataset
+[khora-vie/khora-validation-data-public](https://huggingface.co/datasets/khora-vie/khora-validation-data-public)
+holds every episode of both leaderboard sets in this repo's `data/` layout (the 52 EgoDex test tasks and the 200 aria
+episodes), with the episode lists in `egodex_lerobot/pose_leaderboard_episodes.txt` and
+`egoverse/pose_leaderboard_episodes.txt`:
 
 ```bash
-huggingface-cli download griffinlabs/EgoDex-LeRobot-v3.0 \
-  --repo-type dataset \
-  --include "test/pour/*" "test/assemble_disassemble_furniture_bench_chair/*" \
-  --local-dir data/egodex_lerobot
+hf download khora-vie/khora-validation-data-public --repo-type dataset --local-dir data \
+  --include "egodex_lerobot/*" "egoverse/processed_v3/aria/*"           # about 49 GB
 ```
+
+The two sections below download from the original releases instead.
+
+**EgoDex.** One folder per task, each a LeRobot dataset holding every episode of that task. The leaderboard set
+uses every task, so download the whole test split (52 tasks, 1,089 episodes, 6.6 GB):
+
+```bash
+huggingface-cli download griffinlabs/EgoDex-LeRobot-v3.0 --repo-type dataset \
+  --include "test/*" --local-dir data/egodex_lerobot
+```
+
+For a few clips, download only their tasks (the task is the middle of the clip id, `egodex-test-<task>-ep<NNN>`):
+`--include "test/pour/*" "test/assemble_disassemble_furniture_bench_chair/*"` covers the smoke set.
 
 The port's poses were checked bit-identical against Apple's original files; it drops the per-joint confidences and
 re-encodes the video.
 
-**EgoVerse.** One `<episode id>.zarr` folder per episode, in the release's object storage bucket under
-`processed_v3/aria/`. Follow the access steps in the EgoVerse README, then copy the episodes your clip set needs
-(the episode id is the end of the clip id, `egoverse-aria-<episode id>`) to
-`data/egoverse/processed_v3/aria/<episode id>.zarr/`. Keep the access keys out of this repo.
+**EgoVerse.** One `<episode id>.zarr` folder per episode, in the release's R2 bucket under `processed_v3/aria/`
+(2,576 episodes on 2026-11-25; the `.flow3d` folders next to them are not needed). Put the read-only keys from the
+EgoVerse README in `~/.egoverse_env` (never in this repo), install [rclone](https://rclone.org), then
+
+```bash
+bash scripts/download_egoverse_aria.sh --clips leaderboard     # 200 episodes, about 35 GB; resumes if stopped
+```
+
+The script copies the episodes of a clip set (or of the clip ids you give it) to
+`data/egoverse/processed_v3/aria/<episode id>.zarr/`. The episode id is the end of the clip id,
+`egoverse-aria-<episode id>`.
 
 Check what you have:
 
