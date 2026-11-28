@@ -12,7 +12,7 @@ file:
 - everything else (`run.py`, the metrics, the leaderboard) only knows those two interfaces.
 
 > **Status: work in progress.** The pose format, both datasets, the metrics and all six backends are in place and
-> benchmarked on the first (small) leaderboard sets. See [Roadmap](#roadmap) for what comes next.
+> benchmarked on 200 episodes per dataset. See [Roadmap](#roadmap) for what comes next.
 
 ## Leaderboard
 
@@ -26,23 +26,23 @@ edit them by hand.
 
 | Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
 |---|---|---|---|---|---|---|---|---|---|
-| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 20 | **10.4** 🏆 | 22.1 | 0.69 | **0.006** 🏆 | 0.990 | 3.37 | NVIDIA H100 80GB HBM3 |
-| `hawor` | `v1-66c7d41-fill0p3` | 19 | 11.5 | 24.5 | 0.46 | 0.010 | **1.000** 🏆 | 13.52 | NVIDIA A100-SXM4-40GB |
-| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 20 | 13.1 | 29.1 | **0.39** 🏆 | 0.016 | 0.998 | 33.55 | NVIDIA A100-SXM4-40GB |
-| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 20 | 10.8 | **22.0** 🏆 | **0.39** 🏆 | 0.009 | 0.990 | 6.11 | NVIDIA A100-SXM4-40GB |
-| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 19 | 10.9 | 22.1 | 0.46 | 0.010 | 0.989 | 7.44 | NVIDIA A100-SXM4-40GB |
-| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 20 | 10.8 | **22.0** 🏆 | 0.69 | 0.009 | 0.990 | 8.88 | NVIDIA A100-SXM4-40GB |
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 200 | **10.7** 🏆 | **22.6** 🏆 | 0.80 | **0.006** 🏆 | 0.994 | 2.75 | NVIDIA A100-SXM4-40GB + NVIDIA H100 80GB HBM3 |
+| `hawor` | `v1-66c7d41-fill0p3` | 198 | 11.7 | 27.4 | 0.42 | 0.014 | 0.996 | 17.97 | NVIDIA A100-SXM4-40GB |
+| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 200 | 13.1 | 31.5 | **0.29** 🏆 | 0.017 | **0.998** 🏆 | 32.86 | NVIDIA A100-SXM4-40GB |
+| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 200 | 11.2 | 23.1 | **0.29** 🏆 | 0.007 | 0.994 | 7.47 | NVIDIA A100-SXM4-40GB |
+| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 198 | 11.2 | 23.1 | 0.42 | 0.014 | 0.994 | 1.41 | NVIDIA A100-SXM4-40GB |
+| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 200 | 11.2 | 23.1 | 0.81 | 0.009 | 0.994 | 9.77 | NVIDIA A100-SXM4-40GB |
 
 **egoverse_aria**
 
 | Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
 |---|---|---|---|---|---|---|---|---|---|
-| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 5 | **8.8** 🏆 | **22.3** 🏆 | 14.23 | 0.033 | 0.967 | 2.29 | NVIDIA H100 80GB HBM3 |
-| `hawor` | `v1-66c7d41-fill0p3` | 5 | 11.9 | 44.7 | 10.99 | 0.029 | 0.950 | 5.81 | NVIDIA A100-SXM4-40GB |
-| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 5 | 10.8 | 46.8 | 16.61 | 0.058 | **0.999** 🏆 | 6.17 | NVIDIA A100-SXM4-40GB |
-| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 5 | 9.8 | 23.0 | 16.61 | **0.018** 🏆 | 0.938 | 3.20 | NVIDIA A100-SXM4-40GB |
-| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 5 | 9.8 | 23.0 | 10.99 | 0.029 | 0.938 | 1.53 | NVIDIA A100-SXM4-40GB |
-| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 5 | 9.8 | 23.0 | **0.93** 🏆 | 0.026 | 0.938 | 5.78 | NVIDIA A100-SXM4-40GB |
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 200 | **9.0** 🏆 | **23.9** 🏆 | 11.71 | 0.028 | 0.931 | 2.08 | NVIDIA A100-SXM4-40GB + NVIDIA H100 80GB HBM3 |
+| `hawor` | `v1-66c7d41-fill0p3` | 199 | 13.3 | 59.4 | 5.64 | 0.071 | 0.807 | 6.49 | NVIDIA A100-SXM4-40GB |
+| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 199 | 12.0 | 49.2 | 8.23 | 0.164 | **0.978** 🏆 | 8.21 | NVIDIA A100-SXM4-40GB |
+| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 200 | 9.8 | 24.0 | 8.19 | **0.025** 🏆 | 0.930 | 5.23 | NVIDIA A100-SXM4-40GB |
+| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 199 | 9.8 | 24.0 | 5.64 | 0.071 | 0.930 | 0.37 | NVIDIA A100-SXM4-40GB |
+| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 200 | 9.8 | 24.0 | **1.33** 🏆 | 0.027 | 0.930 | 5.90 | NVIDIA A100-SXM4-40GB |
 <!-- leaderboard:end -->
 
 The same numbers as pictures, with every clip behind each mean (`python -m exp.figures`):
@@ -51,14 +51,17 @@ The same numbers as pictures, with every clip behind each mean (`python -m exp.f
 
 ![Leaderboard on EgoVerse aria](results/figures/leaderboard_egoverse_aria.png)
 
-**How much data is behind these numbers.** The leaderboard sets are small for now, so read the table as a first
-result, not a verdict. They are fixed in [`data_provider/manifest.yaml`](data_provider/manifest.yaml) and will be
-extended; every method is run on the same clips, and a change to a set resets every row.
+**How much data is behind these numbers.** 200 episodes per dataset, fixed in
+[`data_provider/manifest.yaml`](data_provider/manifest.yaml) with the rule that picked them. Every method runs on the
+same clips, and a change to a set resets every row. The episodes are also on the team's Hugging Face dataset, with
+their lists (see [`data_provider/README.md`](data_provider/README.md#download)).
 
 | Dataset | Leaderboard set | Frames | Video | Drawn from |
 |---|---|---|---|---|
-| `egodex` | 20 of the 52 test tasks (every 2.6th in sorted order), the first test episode of each | 9,218 | 5.1 min | 1,089 test episodes downloaded (the test split is larger) |
-| `egoverse_aria` | 5 episodes, every 10th by date | 20,713 | 11.5 min | 50 Project Aria episodes downloaded |
+| `egodex` | the first four test episodes of each of the 52 tasks, skipping episodes under 3 s, plus two to make 200 | 106,577 | 59 min | the 1,089 episodes of the test split's 52 tasks |
+| `egoverse_aria` | 200 episodes spread evenly over the release in date order, none over 10,000 frames (5.5 min) | 873,487 | 8.1 h | the 2,576 Project Aria episodes of the release on 2026-11-25 |
+
+The first, smaller sets (20 EgoDex and 5 aria episodes) are kept as the `pilot` sets.
 
 How to read it:
 
@@ -70,27 +73,39 @@ How to read it:
   its own job, so it includes loading the model (which dominates on clips of a few seconds), and runs share
   cluster nodes with other work: it is a cost estimate, not a controlled speed ranking.
 - On EgoDex, absolute hand positions are indicative only (see the caveat under [Metrics](#metrics)).
-- `hawor` scores 19 of the 20 EgoDex clips: on `egodex-test-play_piano-ep000` the camera barely moves, DROID-SLAM
-  keeps too few keyframes and its final bundle adjustment fails (upstream behaviour, the job reports the failure).
-  On 2 of the 5 aria clips its SLAM loses the camera (rotation error above 20°, path length twice the truth), which
-  is what the aria camera columns average over; the hands are scored on every clip.
+- A method that fails on a clip is scored on the others, and the Clips column shows how many it scored. The
+  failures are upstream behaviour, and the job reports them.
+  - `hawor` and `ace_hawor` miss the two EgoDex `play_piano` clips (ep000, ep001). The camera barely moves, so
+    DROID-SLAM keeps too few keyframes and its final bundle adjustment fails.
+  - Both also miss one aria clip of 9,711 frames (`2026-01-03-13-02-54`), where DROID-SLAM runs out of its
+    512-keyframe buffer.
+  - `dynhamr` misses one aria clip (`2025-12-17-19-51-37`): its loss turns NaN and upstream stops the run.
+- On aria every camera stage except LingBot-Map loses the camera on some clips (rotation error above 20°), and the
+  camera columns average over those failures. The median rotation error is much lower for all but MINT.
+
+  | Camera | Aria clips lost | Median rotation error |
+  |---|---|---|
+  | MINT | 34 of 200 | 6.3° |
+  | ViPE (`ace_vipe`, `dynhamr`) | 34 of 200 | 0.24° |
+  | HaWoR's DROID-SLAM (`hawor`, `ace_hawor`) | 22 of 199 | 0.30° |
+  | LingBot-Map (`ace_lingbot`) | 1 of 200 | 0.69° |
+
+  On EgoDex no camera stage goes above 7° on any clip.
 - The three `ace_*` rows share one hand stage (ACE-Ego-Hand, camera-space hands) and differ only in the camera that
-  puts them in the world, so their PA-MPJPE and RA-MPJPE are the same by construction and the camera columns compare
-  the camera stages: ViPE, HaWoR's masked DROID-SLAM (`ace_hawor` fails on the piano clip with it) and LingBot-Map.
-  Their GPU cost counts only what each run computed: a clip's hand stage is paid once, by whichever `ace_*` run came
-  first (about 25 frames per second plus 80 s of model loading per clip on an A100), and HaWoR's camera is paid by
-  the `hawor` row. ACE-Ego-Hand's absolute placement is the best of the study on aria (camera-space MPJPE 59 mm,
-  detection mAP 0.76) and the worst on EgoDex (223 mm, mAP 0.01): there its hands sit far too deep, although they
-  project onto the model's own 2D predictions, so this is the model's reading of the Vision Pro footage (wide field
-  of view, hands at the bottom edge of the frame), not a conversion error. The per-method studies hold the numbers.
-- On aria, ViPE (`ace_vipe`) loses the camera on one clip (`2025-11-16-04-55-00`: rotation error 82°, path three
-  times the truth), which the camera columns average over; LingBot-Map (`ace_lingbot`) keeps every aria clip under
-  2° and is the only camera stage that works on the piano clip.
-- `dynhamr` optimises a global scale on ViPE's camera translation together with the hands; that scale comes out
-  negative on 10 of the 20 EgoDex clips and 2 of the 5 aria clips (the camera path flips, which the RPE column shows
-  against `ace_vipe`, the same camera unscaled), and the optimisation diverges on one aria clip (hands 1.7 m off,
-  RA-MPJPE 82 mm) that dominates its aria RA-MPJPE. Its cost is the per-clip optimisation (300 L-BFGS iterations over
-  the whole clip), not the per-frame model.
+  puts them in the world. Their PA-MPJPE and RA-MPJPE are therefore the same by construction, and the camera columns
+  compare the camera stages. Their GPU cost counts only what each run computed: a clip's hand stage is paid once, by
+  whichever `ace_*` run came first, and HaWoR's camera is paid by the `hawor` row.
+- ACE-Ego-Hand's absolute hand placement is the best of the six on aria (camera-space MPJPE 65 mm, detection mAP
+  0.73) and the worst on EgoDex (220 mm, mAP 0.02). On EgoDex its hands sit far too deep, although they project onto
+  the model's own 2D predictions. This is the model's reading of the Vision Pro footage (wide field of view, hands at
+  the bottom edge of the frame), not a conversion error.
+- HaWoR's infiller writes 57 % of the aria hand frames, because the hands are often out of the Aria's view, and those
+  frames are poor. This is most of its aria RA-MPJPE; the [HaWoR studies](results/hawor/studies.md) hold the numbers.
+- `dynhamr` optimises a global scale on ViPE's camera translation together with the hands. That scale comes out
+  negative on 95 of the 200 EgoDex clips and 65 of the 199 aria clips, which flips the camera path (compare its RPE
+  with `ace_vipe`, the same camera unscaled). On 32 aria clips the optimisation diverges (camera-space hand error
+  above 1 m); without them its aria RA-MPJPE is 40.1 mm instead of 49.2 mm. Its cost is the per-clip optimisation
+  (300 L-BFGS iterations over the whole clip), not the per-frame model.
 
 ### Studies
 
@@ -282,10 +297,10 @@ Not in git: `data/` (datasets, weights, envs) and `out/` (predictions, job files
 | MINT: env, weights, job (`backends/envs/mint/`), upstream as a pinned submodule; quick test run on an H100 | ✅ done |
 | HaWoR: adapter, env, weights, job (`backends/envs/hawor/`), upstream as a pinned submodule; smoke run on an A100 | ✅ done |
 | ACE-Ego-Hand (three camera variants), Dyn-HaMR: adapters, envs, jobs (`backends/envs/ace`, `vipe`, `lingbot`, `dynhamr`); upstream as pinned submodules | ✅ done |
-| The `leaderboard` clip sets (first version: 20 EgoDex episodes, 5 aria episodes) | ✅ done |
+| The first clip sets, now the `pilot` sets (20 EgoDex episodes, 5 aria episodes) | ✅ done |
 | Leaderboard runs: MINT, HaWoR | ✅ done |
 | Leaderboard runs: Dyn-HaMR, the three ACE-Ego-Hand variants, on the same clips | ✅ done |
-| Larger `leaderboard` sets (more episodes, more tasks, more aria recordings) | ⬜ todo |
+| The `leaderboard` sets: 200 EgoDex and 200 aria episodes, every method run on them | ✅ done |
 | Studies: MINT presence threshold and focal correction, HaWoR infilled frames, ACE presence threshold, Dyn-HaMR interpolated frames | ✅ done (`results/<backend>/studies.md`) |
 | Studies: HaWoR SLAM keyframe buffer (a new run) | ⬜ todo |
 | `tutorial/` notebooks: read the results, add your own backend, MINT tuning | ⬜ todo |

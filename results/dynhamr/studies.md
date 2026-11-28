@@ -14,10 +14,10 @@ leaderboard run's job folder: the second row costs no GPU time.
 
 | Setting | Dataset | Clips | PA-MPJPE mm | RA-MPJPE mm | Hands scored | Filled share (L / R) |
 |---|---|---|---|---|---|---|
-| keep (default) | egodex | 20 | 13.1 | 29.1 | 0.998 | 0.03 / 0.02 |
-| drop | egodex | 20 | 13.0 | 28.0 | 0.989 | – |
-| keep (default) | egoverse_aria | 5 | 10.8 | 46.8 | 0.999 | 0.05 / 0.07 |
-| drop | egoverse_aria | 5 | 10.5 | 44.2 | 0.962 | – |
+| keep (default) | egodex | 200 | 13.1 | 31.5 | 0.998 | 0.04 / 0.03 |
+| drop | egodex | 200 | 13.0 | 30.7 | 0.989 | – |
+| keep (default) | egoverse_aria | 199 | 12.0 | 49.2 | 0.978 | 0.16 / 0.14 |
+| drop | egoverse_aria | 199 | 11.6 | 45.8 | 0.905 | – |
 
 ```bash
 bash scripts/run.sh --backend dynhamr --dataset egodex --clips leaderboard --tag dynhamr_nofill --opt filled=drop
@@ -26,7 +26,8 @@ bash scripts/run.sh --backend dynhamr --dataset egodex --clips leaderboard --tag
 ```
 
 Upstream's HaMeR fork already interpolates the detection boxes across short gaps, so few frames are left for the
-optimiser to fill (2 to 7 %) and dropping them changes little. What sets Dyn-HaMR's numbers is elsewhere: its
-optimised world scale (the factor on the camera translation) comes out negative on 10 of the 20 EgoDex clips and 2
-of the 5 aria clips, and the optimisation diverges on one aria clip (`2025-09-20-17-42-51`: camera-space MPJPE 1.7 m,
-RA-MPJPE 82 mm), which is most of the aria RA-MPJPE above.
+optimiser to fill (3 to 4 % on EgoDex, about 15 % on aria) and dropping them changes little. What sets Dyn-HaMR's
+numbers is elsewhere: its optimised world scale (the factor on the camera translation) comes out negative on 95 of
+the 200 EgoDex clips and 65 of the 199 aria clips, and the optimisation diverges on 32 aria clips (camera-space hand
+error above 1 m). Without those 32 its aria RA-MPJPE is 40.1 mm instead of 49.2 mm. On one more aria clip
+(`2025-12-17-19-51-37`) the loss turns NaN and upstream stops the run, so it is not scored.
