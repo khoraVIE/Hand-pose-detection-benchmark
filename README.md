@@ -1,4 +1,4 @@
-# Khora Pose Detection Research
+# Hand Pose Detection Benchmark
 
 A study of **egocentric hand and camera pose estimation**: given a first-person video, where is the camera and
 where are both hands, in 3D, on every frame?
@@ -45,12 +45,6 @@ edit them by hand.
 | `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 200 | 9.8 | 24.0 | **1.33** 🏆 | 0.027 | 0.930 | 5.90 | NVIDIA A100-SXM4-40GB |
 <!-- leaderboard:end -->
 
-The same numbers as pictures, with every clip behind each mean (`python -m exp.figures`):
-
-![Leaderboard on EgoDex](results/figures/leaderboard_egodex.png)
-
-![Leaderboard on EgoVerse aria](results/figures/leaderboard_egoverse_aria.png)
-
 **How much data is behind these numbers.** 200 episodes per dataset, fixed in
 [`data_provider/manifest.yaml`](data_provider/manifest.yaml) with the rule that picked them. Every method runs on the
 same clips, and a change to a set resets every row. The episodes are also on the team's Hugging Face dataset, with
@@ -70,42 +64,11 @@ How to read it:
 - **Hands scored** is the share of frames where the ground truth has a hand and the method predicted one. A method
   that drops hard frames scores better on the frames it keeps, so read the error columns together with it.
 - **GPU-h / video-h** is wall time on one GPU per hour of video, on the GPU named in the last column. Each clip is
-  its own job, so it includes loading the model (which dominates on clips of a few seconds), and runs share
-  cluster nodes with other work: it is a cost estimate, not a controlled speed ranking.
+  its own job, so it includes loading the model (which dominates on clips of a few seconds).
 - On EgoDex, absolute hand positions are indicative only (see the caveat under [Metrics](#metrics)).
-- A method that fails on a clip is scored on the others, and the Clips column shows how many it scored. The
-  failures are upstream behaviour, and the job reports them.
-  - `hawor` and `ace_hawor` miss the two EgoDex `play_piano` clips (ep000, ep001). The camera barely moves, so
-    DROID-SLAM keeps too few keyframes and its final bundle adjustment fails.
-  - Both also miss one aria clip of 9,711 frames (`2026-01-03-13-02-54`), where DROID-SLAM runs out of its
-    512-keyframe buffer.
-  - `dynhamr` misses one aria clip (`2025-12-17-19-51-37`): its loss turns NaN and upstream stops the run.
-- On aria every camera stage except LingBot-Map loses the camera on some clips (rotation error above 20°), and the
-  camera columns average over those failures. The median rotation error is much lower for all but MINT.
-
-  | Camera | Aria clips lost | Median rotation error |
-  |---|---|---|
-  | MINT | 34 of 200 | 6.3° |
-  | ViPE (`ace_vipe`, `dynhamr`) | 34 of 200 | 0.24° |
-  | HaWoR's DROID-SLAM (`hawor`, `ace_hawor`) | 22 of 199 | 0.30° |
-  | LingBot-Map (`ace_lingbot`) | 1 of 200 | 0.69° |
-
-  On EgoDex no camera stage goes above 7° on any clip.
-- The three `ace_*` rows share one hand stage (ACE-Ego-Hand, camera-space hands) and differ only in the camera that
-  puts them in the world. Their PA-MPJPE and RA-MPJPE are therefore the same by construction, and the camera columns
-  compare the camera stages. Their GPU cost counts only what each run computed: a clip's hand stage is paid once, by
-  whichever `ace_*` run came first, and HaWoR's camera is paid by the `hawor` row.
-- ACE-Ego-Hand's absolute hand placement is the best of the six on aria (camera-space MPJPE 65 mm, detection mAP
-  0.73) and the worst on EgoDex (220 mm, mAP 0.02). On EgoDex its hands sit far too deep, although they project onto
-  the model's own 2D predictions. This is the model's reading of the Vision Pro footage (wide field of view, hands at
-  the bottom edge of the frame), not a conversion error.
-- HaWoR's infiller writes 57 % of the aria hand frames, because the hands are often out of the Aria's view, and those
-  frames are poor. This is most of its aria RA-MPJPE; the [HaWoR studies](results/hawor/studies.md) hold the numbers.
-- `dynhamr` optimises a global scale on ViPE's camera translation together with the hands. That scale comes out
-  negative on 95 of the 200 EgoDex clips and 65 of the 199 aria clips, which flips the camera path (compare its RPE
-  with `ace_vipe`, the same camera unscaled). On 32 aria clips the optimisation diverges (camera-space hand error
-  above 1 m); without them its aria RA-MPJPE is 40.1 mm instead of 49.2 mm. Its cost is the per-clip optimisation
-  (300 L-BFGS iterations over the whole clip), not the per-frame model.
+- A method that fails on a clip is scored on the others; the Clips column shows how many it scored. `hawor` and
+  `ace_hawor` miss the two static-camera EgoDex `play_piano` clips and one long aria clip (DROID-SLAM runs out of
+  keyframes), and `dynhamr` misses one aria clip where its loss turns NaN. These are upstream failures.
 
 ### Studies
 
@@ -342,13 +305,15 @@ The methods, components and datasets this study compares:
 - **MANO** — Romero, Tzionas, Black, *Embodied Hands: Modeling and Capturing Hands and Bodies Together*,
   SIGGRAPH Asia 2017. [mano.is.tue.mpg.de](https://mano.is.tue.mpg.de/)
 
-## Citation
-
-TODO
-
 ## Contact
 
-TODO
+If you have any questions or suggestions, feel free to contact our maintenance team:
+
+Current:
+
+Minh Hoang Nguyen (Ph.D., minhhoangnguyen0911@gmail.com)
+
+Or describe it in Issues.
 
 ## Acknowledgement
 
@@ -357,4 +322,3 @@ This study stands on the work of the methods and datasets it compares:
 [Dyn-HaMR](https://github.com/ZhengdiYu/Dyn-HaMR), [ACE-Ego-Hand](https://github.com/ggxxii/ACE-Ego-Hand),
 [ViPE](https://github.com/nv-tlabs/vipe), [LingBot-Map](https://github.com/robbyant/lingbot-map),
 [EgoDex](https://github.com/apple-aiml-research/ml-egodex) and [EgoVerse](https://github.com/GaTech-RL2/EgoVerse).
-The repo layout follows [Time-Series-Library](https://github.com/thuml/Time-Series-Library).
