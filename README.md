@@ -61,7 +61,7 @@ Don't edit them by hand.
 
 | Method | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h |
 |---|---|---|---|---|---|---|---|
-| `mint` | 200 | **9.0** 🏆 | **23.9** 🏆 | 11.71 | 0.028 | 0.931 | 2.08 |
+| `mint` | 200 | **9.0** 🏆 | **23.9** 🏆 | 11.72 | 0.028 | 0.931 | 2.08 |
 | `hawor` | 199 | 13.3 | 59.4 | 5.64 | 0.071 | 0.807 | 6.49 |
 | `dynhamr` | 199 | 12.0 | 49.2 | 8.23 | 0.164 | **0.978** 🏆 | 8.21 |
 | `ace_vipe` | 200 | 9.8 | 24.0 | 8.19 | **0.025** 🏆 | 0.930 | 5.23 |
@@ -73,7 +73,7 @@ Don't edit them by hand.
 
 | Method | Version | GPU |
 |---|---|---|
-| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | A100 40GB + H100 80GB |
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | A100 40GB |
 | `hawor` | `v1-66c7d41-fill0p3` | A100 40GB |
 | `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | A100 40GB |
 | `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | A100 40GB |
@@ -102,7 +102,7 @@ The first, smaller sets (20 EgoDex and 5 Aria episodes) are still there as the `
 - **Hands scored** is the share of frames where the ground truth has a hand and the method predicted one. A method
   that skips hard frames looks better on the frames it keeps, so read it next to the error columns.
 - **GPU-h / video-h** is GPU time per hour of video. It includes loading the model for every clip. Every method ran
-  on NVIDIA A100 40GB GPUs, except two MINT clips on Aria that ran on an H100. The fold-out table under the scores lists
+  on NVIDIA A100 40GB GPUs. The fold-out table under the scores lists
   the GPUs.
 - **Clips** is how many clips a method was scored on. HaWoR and `ace_hawor` fail on two EgoDex clips where the
   camera barely moves, and on one long Aria clip. Dyn-HaMR fails on one Aria clip. These failures come from the

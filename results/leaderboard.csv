@@ -5,7 +5,7 @@ dynhamr,egodex,v1-fa9cd74-2a5b8ee-vipe-fill0p3,200,13.1,31.5,0.29,0.017,0.998,32
 ace_vipe,egodex,v1-k-59da83b-tiled-w832-vipe-p0p5,200,11.2,23.1,0.29,0.007,0.994,7.47,NVIDIA A100-SXM4-40GB
 ace_hawor,egodex,v1-k-59da83b-tiled-w832-hawor-p0p5,198,11.2,23.1,0.42,0.014,0.994,1.41,NVIDIA A100-SXM4-40GB
 ace_lingbot,egodex,v1-k-59da83b-tiled-w832-lingbot-p0p5,200,11.2,23.1,0.81,0.009,0.994,9.77,NVIDIA A100-SXM4-40GB
-mint,egoverse_aria,v1-1bd21e4-w32-smooth-p0p6-r378x518,200,9.0,23.9,11.71,0.028,0.931,2.08,NVIDIA A100-SXM4-40GB + NVIDIA H100 80GB HBM3
+mint,egoverse_aria,v1-1bd21e4-w32-smooth-p0p6-r378x518,200,9.0,23.9,11.72,0.028,0.931,2.08,NVIDIA A100-SXM4-40GB
 hawor,egoverse_aria,v1-66c7d41-fill0p3,199,13.3,59.4,5.64,0.071,0.807,6.49,NVIDIA A100-SXM4-40GB
 dynhamr,egoverse_aria,v1-fa9cd74-2a5b8ee-vipe-fill0p3,199,12.0,49.2,8.23,0.164,0.978,8.21,NVIDIA A100-SXM4-40GB
 ace_vipe,egoverse_aria,v1-k-59da83b-tiled-w832-vipe-p0p5,200,9.8,24.0,8.19,0.025,0.930,5.23,NVIDIA A100-SXM4-40GB
