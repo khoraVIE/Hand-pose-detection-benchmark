@@ -12,7 +12,7 @@ file:
 - everything else (`run.py`, the metrics, the leaderboard) only knows those two interfaces.
 
 > **Status: work in progress.** The pose format, both datasets, the metrics and all six backends are in place and
-> benchmarked on the first (small) leaderboard sets. See [Roadmap](#roadmap) for what comes next.
+> benchmarked on 200 episodes per dataset. See [Roadmap](#roadmap) for what comes next.
 
 ## Leaderboard
 
@@ -26,33 +26,36 @@ edit them by hand.
 
 | Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
 |---|---|---|---|---|---|---|---|---|---|
-| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 20 | **10.4** 🏆 | 22.1 | 0.69 | **0.006** 🏆 | 0.990 | 3.37 | NVIDIA H100 80GB HBM3 |
-| `hawor` | `v1-66c7d41-fill0p3` | 19 | 11.5 | 24.5 | 0.46 | 0.010 | **1.000** 🏆 | 13.52 | NVIDIA A100-SXM4-40GB |
-| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 20 | 13.1 | 29.1 | **0.39** 🏆 | 0.016 | 0.998 | 33.55 | NVIDIA A100-SXM4-40GB |
-| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 20 | 10.8 | **22.0** 🏆 | **0.39** 🏆 | 0.009 | 0.990 | 6.11 | NVIDIA A100-SXM4-40GB |
-| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 19 | 10.9 | 22.1 | 0.46 | 0.010 | 0.989 | 7.44 | NVIDIA A100-SXM4-40GB |
-| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 20 | 10.8 | **22.0** 🏆 | 0.69 | 0.009 | 0.990 | 8.88 | NVIDIA A100-SXM4-40GB |
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 200 | **10.7** 🏆 | **22.6** 🏆 | 0.80 | **0.006** 🏆 | 0.994 | 2.75 | NVIDIA A100-SXM4-40GB + NVIDIA H100 80GB HBM3 |
+| `hawor` | `v1-66c7d41-fill0p3` | 198 | 11.7 | 27.4 | 0.42 | 0.014 | 0.996 | 17.97 | NVIDIA A100-SXM4-40GB |
+| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 200 | 13.1 | 31.5 | **0.29** 🏆 | 0.017 | **0.998** 🏆 | 32.86 | NVIDIA A100-SXM4-40GB |
+| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 200 | 11.2 | 23.1 | **0.29** 🏆 | 0.007 | 0.994 | 7.47 | NVIDIA A100-SXM4-40GB |
+| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 198 | 11.2 | 23.1 | 0.42 | 0.014 | 0.994 | 1.41 | NVIDIA A100-SXM4-40GB |
+| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 200 | 11.2 | 23.1 | 0.81 | 0.009 | 0.994 | 9.77 | NVIDIA A100-SXM4-40GB |
 
 **egoverse_aria**
 
 | Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
 |---|---|---|---|---|---|---|---|---|---|
-| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 5 | **8.8** 🏆 | **22.3** 🏆 | 14.23 | 0.033 | 0.967 | 2.29 | NVIDIA H100 80GB HBM3 |
-| `hawor` | `v1-66c7d41-fill0p3` | 5 | 11.9 | 44.7 | 10.99 | 0.029 | 0.950 | 5.81 | NVIDIA A100-SXM4-40GB |
-| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 5 | 10.8 | 46.8 | 16.61 | 0.058 | **0.999** 🏆 | 6.17 | NVIDIA A100-SXM4-40GB |
-| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 5 | 9.8 | 23.0 | 16.61 | **0.018** 🏆 | 0.938 | 3.20 | NVIDIA A100-SXM4-40GB |
-| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 5 | 9.8 | 23.0 | 10.99 | 0.029 | 0.938 | 1.53 | NVIDIA A100-SXM4-40GB |
-| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 5 | 9.8 | 23.0 | **0.93** 🏆 | 0.026 | 0.938 | 5.78 | NVIDIA A100-SXM4-40GB |
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 200 | **9.0** 🏆 | **23.9** 🏆 | 11.71 | 0.028 | 0.931 | 2.08 | NVIDIA A100-SXM4-40GB + NVIDIA H100 80GB HBM3 |
+| `hawor` | `v1-66c7d41-fill0p3` | 199 | 13.3 | 59.4 | 5.64 | 0.071 | 0.807 | 6.49 | NVIDIA A100-SXM4-40GB |
+| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 199 | 12.0 | 49.2 | 8.23 | 0.164 | **0.978** 🏆 | 8.21 | NVIDIA A100-SXM4-40GB |
+| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 200 | 9.8 | 24.0 | 8.19 | **0.025** 🏆 | 0.930 | 5.23 | NVIDIA A100-SXM4-40GB |
+| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 199 | 9.8 | 24.0 | 5.64 | 0.071 | 0.930 | 0.37 | NVIDIA A100-SXM4-40GB |
+| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 200 | 9.8 | 24.0 | **1.33** 🏆 | 0.027 | 0.930 | 5.90 | NVIDIA A100-SXM4-40GB |
 <!-- leaderboard:end -->
 
-**How much data is behind these numbers.** The leaderboard sets are small for now, so read the table as a first
-result, not a verdict. They are fixed in [`data_provider/manifest.yaml`](data_provider/manifest.yaml) and will be
-extended; every method is run on the same clips, and a change to a set resets every row.
+**How much data is behind these numbers.** 200 episodes per dataset, fixed in
+[`data_provider/manifest.yaml`](data_provider/manifest.yaml) with the rule that picked them. Every method runs on the
+same clips, and a change to a set resets every row. The episodes are also on the team's Hugging Face dataset, with
+their lists (see [`data_provider/README.md`](data_provider/README.md#download)).
 
 | Dataset | Leaderboard set | Frames | Video | Drawn from |
 |---|---|---|---|---|
-| `egodex` | 20 of the 52 test tasks (every 2.6th in sorted order), the first test episode of each | 9,218 | 5.1 min | 1,089 test episodes downloaded (the test split is larger) |
-| `egoverse_aria` | 5 episodes, every 10th by date | 20,713 | 11.5 min | 50 Project Aria episodes downloaded |
+| `egodex` | the first four test episodes of each of the 52 tasks, skipping episodes under 3 s, plus two to make 200 | 106,577 | 59 min | the 1,089 episodes of the test split's 52 tasks |
+| `egoverse_aria` | 200 episodes spread evenly over the release in date order, none over 10,000 frames (5.5 min) | 873,487 | 8.1 h | the 2,576 Project Aria episodes of the release on 2026-11-25 |
+
+The first, smaller sets (20 EgoDex and 5 aria episodes) are kept as the `pilot` sets.
 
 How to read it:
 
@@ -63,6 +66,9 @@ How to read it:
 - **GPU-h / video-h** is wall time on one GPU per hour of video, on the GPU named in the last column. Each clip is
   its own job, so it includes loading the model (which dominates on clips of a few seconds).
 - On EgoDex, absolute hand positions are indicative only (see the caveat under [Metrics](#metrics)).
+- A method that fails on a clip is scored on the others; the Clips column shows how many it scored. `hawor` and
+  `ace_hawor` miss the two static-camera EgoDex `play_piano` clips and one long aria clip (DROID-SLAM runs out of
+  keyframes), and `dynhamr` misses one aria clip where its loss turns NaN. These are upstream failures.
 
 ### Studies
 
@@ -254,10 +260,10 @@ Not in git: `data/` (datasets, weights, envs) and `out/` (predictions, job files
 | MINT: env, weights, job (`backends/envs/mint/`), upstream as a pinned submodule; quick test run on an H100 | ✅ done |
 | HaWoR: adapter, env, weights, job (`backends/envs/hawor/`), upstream as a pinned submodule; smoke run on an A100 | ✅ done |
 | ACE-Ego-Hand (three camera variants), Dyn-HaMR: adapters, envs, jobs (`backends/envs/ace`, `vipe`, `lingbot`, `dynhamr`); upstream as pinned submodules | ✅ done |
-| The `leaderboard` clip sets (first version: 20 EgoDex episodes, 5 aria episodes) | ✅ done |
+| The first clip sets, now the `pilot` sets (20 EgoDex episodes, 5 aria episodes) | ✅ done |
 | Leaderboard runs: MINT, HaWoR | ✅ done |
 | Leaderboard runs: Dyn-HaMR, the three ACE-Ego-Hand variants, on the same clips | ✅ done |
-| Larger `leaderboard` sets (more episodes, more tasks, more aria recordings) | ⬜ todo |
+| The `leaderboard` sets: 200 EgoDex and 200 aria episodes, every method run on them | ✅ done |
 | Studies: MINT presence threshold and focal correction, HaWoR infilled frames, ACE presence threshold, Dyn-HaMR interpolated frames | ✅ done (`results/<backend>/studies.md`) |
 | Studies: HaWoR SLAM keyframe buffer (a new run) | ⬜ todo |
 | `tutorial/` notebooks: read the results, add your own backend, MINT tuning | ⬜ todo |

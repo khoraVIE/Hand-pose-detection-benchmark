@@ -2,10 +2,16 @@
 #
 # A clip set is a fixed list of clip ids, so two people who run the same set get comparable numbers:
 #   smoke        two short clips, for the quick test and the integration tests
-#   leaderboard  the set every backend is run on for the README table
+#   pilot        the first, small sets every backend was brought up on (20 EgoDex episodes, 5 aria episodes)
+#   leaderboard  the set every backend is run on for the README table (200 episodes per dataset)
 #
-# The leaderboard sets: 20 EgoDex test episodes (one per task, every 2.6th task of the 52 in sorted order, first
-# episode of each) and 5 aria episodes (every 10th in sorted order).
+# The leaderboard sets. EgoDex: the first four episodes (ep000-ep003) of each of the 52 test tasks, skipping
+# episodes under 90 frames (3 s) in favour of the next episode of the task, plus ep004 of the first two tasks with
+# five or more, to make 200. Aria: the 50 episodes of the first download plus 150 spread evenly, in date order, over
+# the other 2,526 episodes the release held under processed_v3/aria on 2026-11-25; an episode over 10,000 frames
+# (5.5 min) is replaced by the next shorter one in date order, as four of the six methods run out of memory on them.
+# The pilot sets: 20 EgoDex tasks (every 2.6th of the 52 in sorted order, first episode of each) and every 10th of
+# the first 50 aria episodes.
 datasets:
   egodex:
     root: egodex_lerobot
@@ -13,7 +19,7 @@ datasets:
       smoke:
         - egodex-test-pour-ep000                                             # 190 frames
         - egodex-test-assemble_disassemble_furniture_bench_chair-ep083       # 176 frames
-      leaderboard:                                                         # 20 tasks, first episode of each; 9,218 frames
+      pilot:                                                         # 20 tasks, first episode of each; 9,218 frames
         - egodex-test-add_remove_lid-ep000
         - egodex-test-assemble_disassemble_legos-ep000
         - egodex-test-boil_serve_egg-ep000
@@ -34,15 +40,417 @@ datasets:
         - egodex-test-use_rubiks_cube-ep000
         - egodex-test-wipe_kitchen_surfaces-ep000
         - egodex-test-wrap_unwrap_food-ep000
+      leaderboard:                                                       # 200 episodes, 106,577 frames
+        - egodex-test-add_remove_lid-ep000
+        - egodex-test-add_remove_lid-ep001
+        - egodex-test-add_remove_lid-ep002
+        - egodex-test-add_remove_lid-ep003
+        - egodex-test-add_remove_lid-ep004
+        - egodex-test-arrange_topple_dominoes-ep001
+        - egodex-test-arrange_topple_dominoes-ep003
+        - egodex-test-arrange_topple_dominoes-ep004
+        - egodex-test-arrange_topple_dominoes-ep005
+        - egodex-test-arrange_topple_dominoes-ep006
+        - egodex-test-assemble_disassemble_furniture_bench_chair-ep003
+        - egodex-test-assemble_disassemble_furniture_bench_chair-ep004
+        - egodex-test-assemble_disassemble_furniture_bench_chair-ep005
+        - egodex-test-assemble_disassemble_furniture_bench_chair-ep006
+        - egodex-test-assemble_disassemble_legos-ep000
+        - egodex-test-assemble_disassemble_legos-ep001
+        - egodex-test-assemble_disassemble_legos-ep002
+        - egodex-test-assemble_disassemble_legos-ep003
+        - egodex-test-assemble_jenga-ep000
+        - egodex-test-assemble_jenga-ep001
+        - egodex-test-assemble_jenga-ep002
+        - egodex-test-assemble_jenga-ep003
+        - egodex-test-boil_serve_egg-ep000
+        - egodex-test-boil_serve_egg-ep001
+        - egodex-test-boil_serve_egg-ep002
+        - egodex-test-boil_serve_egg-ep003
+        - egodex-test-braid_unbraid-ep000
+        - egodex-test-braid_unbraid-ep001
+        - egodex-test-braid_unbraid-ep002
+        - egodex-test-braid_unbraid-ep003
+        - egodex-test-charge_uncharge_airpods-ep001
+        - egodex-test-charge_uncharge_airpods-ep002
+        - egodex-test-charge_uncharge_airpods-ep004
+        - egodex-test-charge_uncharge_airpods-ep011
+        - egodex-test-clip_unclip_papers-ep000
+        - egodex-test-clip_unclip_papers-ep001
+        - egodex-test-clip_unclip_papers-ep002
+        - egodex-test-clip_unclip_papers-ep003
+        - egodex-test-color-ep000
+        - egodex-test-color-ep001
+        - egodex-test-color-ep002
+        - egodex-test-color-ep003
+        - egodex-test-crumple_flatten_paper-ep000
+        - egodex-test-crumple_flatten_paper-ep001
+        - egodex-test-crumple_flatten_paper-ep002
+        - egodex-test-crumple_flatten_paper-ep003
+        - egodex-test-deal_gather_cards-ep000
+        - egodex-test-deal_gather_cards-ep001
+        - egodex-test-deal_gather_cards-ep002
+        - egodex-test-deal_gather_cards-ep003
+        - egodex-test-declutter_desk-ep000
+        - egodex-test-declutter_desk-ep002
+        - egodex-test-declutter_desk-ep003
+        - egodex-test-declutter_desk-ep004
+        - egodex-test-dry_hands-ep000
+        - egodex-test-dry_hands-ep001
+        - egodex-test-dry_hands-ep002
+        - egodex-test-dry_hands-ep003
+        - egodex-test-flip_pages-ep000
+        - egodex-test-flip_pages-ep001
+        - egodex-test-flip_pages-ep002
+        - egodex-test-flip_pages-ep003
+        - egodex-test-fold_stack_unstack_unfold_cloths-ep000
+        - egodex-test-fold_stack_unstack_unfold_cloths-ep001
+        - egodex-test-fold_stack_unstack_unfold_cloths-ep002
+        - egodex-test-fold_stack_unstack_unfold_cloths-ep003
+        - egodex-test-fold_unfold_paper_origami-ep000
+        - egodex-test-fold_unfold_paper_origami-ep001
+        - egodex-test-fold_unfold_paper_origami-ep002
+        - egodex-test-fold_unfold_paper_origami-ep003
+        - egodex-test-fry_egg-ep000
+        - egodex-test-gather_roll_dice-ep000
+        - egodex-test-gather_roll_dice-ep001
+        - egodex-test-gather_roll_dice-ep002
+        - egodex-test-gather_roll_dice-ep003
+        - egodex-test-insert_remove_plug_socket-ep000
+        - egodex-test-insert_remove_plug_socket-ep001
+        - egodex-test-insert_remove_plug_socket-ep002
+        - egodex-test-insert_remove_plug_socket-ep003
+        - egodex-test-insert_remove_usb-ep000
+        - egodex-test-insert_remove_usb-ep001
+        - egodex-test-insert_remove_usb-ep002
+        - egodex-test-insert_remove_usb-ep003
+        - egodex-test-load_dispense_ice-ep000
+        - egodex-test-load_dispense_ice-ep001
+        - egodex-test-load_dispense_ice-ep002
+        - egodex-test-load_dispense_ice-ep003
+        - egodex-test-lock_unlock_key-ep000
+        - egodex-test-lock_unlock_key-ep001
+        - egodex-test-lock_unlock_key-ep002
+        - egodex-test-lock_unlock_key-ep003
+        - egodex-test-make_sandwich-ep000
+        - egodex-test-make_sandwich-ep001
+        - egodex-test-make_sandwich-ep002
+        - egodex-test-make_sandwich-ep003
+        - egodex-test-measure_objects-ep000
+        - egodex-test-measure_objects-ep001
+        - egodex-test-measure_objects-ep002
+        - egodex-test-measure_objects-ep003
+        - egodex-test-paint_clean_brush-ep000
+        - egodex-test-paint_clean_brush-ep001
+        - egodex-test-paint_clean_brush-ep002
+        - egodex-test-paint_clean_brush-ep003
+        - egodex-test-peel_place_sticker-ep000
+        - egodex-test-peel_place_sticker-ep001
+        - egodex-test-peel_place_sticker-ep002
+        - egodex-test-peel_place_sticker-ep003
+        - egodex-test-pick_place_food-ep002
+        - egodex-test-pick_place_food-ep003
+        - egodex-test-pick_place_food-ep004
+        - egodex-test-pick_place_food-ep006
+        - egodex-test-play_mancala-ep000
+        - egodex-test-play_mancala-ep001
+        - egodex-test-play_mancala-ep002
+        - egodex-test-play_mancala-ep003
+        - egodex-test-play_piano-ep000
+        - egodex-test-play_piano-ep001
+        - egodex-test-play_piano-ep002
+        - egodex-test-play_piano-ep003
+        - egodex-test-play_reset_connect_four-ep000
+        - egodex-test-play_reset_connect_four-ep001
+        - egodex-test-play_reset_connect_four-ep002
+        - egodex-test-play_reset_connect_four-ep003
+        - egodex-test-pour-ep000
+        - egodex-test-pour-ep001
+        - egodex-test-pour-ep002
+        - egodex-test-pour-ep003
+        - egodex-test-put_toothpaste_on_toothbrush-ep000
+        - egodex-test-put_toothpaste_on_toothbrush-ep001
+        - egodex-test-put_toothpaste_on_toothbrush-ep002
+        - egodex-test-put_toothpaste_on_toothbrush-ep003
+        - egodex-test-screw_unscrew_allen_fixture-ep000
+        - egodex-test-screw_unscrew_allen_fixture-ep001
+        - egodex-test-screw_unscrew_allen_fixture-ep002
+        - egodex-test-screw_unscrew_allen_fixture-ep003
+        - egodex-test-screw_unscrew_bottle_cap-ep000
+        - egodex-test-screw_unscrew_bottle_cap-ep001
+        - egodex-test-screw_unscrew_bottle_cap-ep002
+        - egodex-test-screw_unscrew_bottle_cap-ep003
+        - egodex-test-set_up_clean_up_chessboard-ep000
+        - egodex-test-set_up_clean_up_chessboard-ep001
+        - egodex-test-set_up_clean_up_chessboard-ep002
+        - egodex-test-slot_batteries-ep000
+        - egodex-test-slot_batteries-ep001
+        - egodex-test-slot_batteries-ep002
+        - egodex-test-slot_batteries-ep003
+        - egodex-test-staple_paper-ep000
+        - egodex-test-staple_paper-ep001
+        - egodex-test-staple_paper-ep002
+        - egodex-test-staple_paper-ep003
+        - egodex-test-stock_unstock_fridge-ep000
+        - egodex-test-stock_unstock_fridge-ep001
+        - egodex-test-stock_unstock_fridge-ep002
+        - egodex-test-stock_unstock_fridge-ep003
+        - egodex-test-sweep_dustpan-ep000
+        - egodex-test-sweep_dustpan-ep001
+        - egodex-test-sweep_dustpan-ep002
+        - egodex-test-sweep_dustpan-ep003
+        - egodex-test-throw_and_catch_ball-ep000
+        - egodex-test-throw_and_catch_ball-ep001
+        - egodex-test-throw_and_catch_ball-ep002
+        - egodex-test-throw_and_catch_ball-ep003
+        - egodex-test-tie_and_untie_shoelace-ep000
+        - egodex-test-tie_and_untie_shoelace-ep001
+        - egodex-test-tie_and_untie_shoelace-ep002
+        - egodex-test-tie_and_untie_shoelace-ep003
+        - egodex-test-type_keyboard-ep000
+        - egodex-test-type_keyboard-ep001
+        - egodex-test-type_keyboard-ep002
+        - egodex-test-type_keyboard-ep003
+        - egodex-test-use_chopsticks-ep000
+        - egodex-test-use_chopsticks-ep001
+        - egodex-test-use_chopsticks-ep002
+        - egodex-test-use_chopsticks-ep003
+        - egodex-test-use_rubiks_cube-ep005
+        - egodex-test-use_rubiks_cube-ep006
+        - egodex-test-use_rubiks_cube-ep013
+        - egodex-test-use_rubiks_cube-ep016
+        - egodex-test-wash_fruit-ep000
+        - egodex-test-wash_kitchen_dishes-ep000
+        - egodex-test-wipe_kitchen_surfaces-ep000
+        - egodex-test-wipe_kitchen_surfaces-ep001
+        - egodex-test-wipe_kitchen_surfaces-ep002
+        - egodex-test-wipe_kitchen_surfaces-ep003
+        - egodex-test-wipe_screen-ep000
+        - egodex-test-wipe_screen-ep001
+        - egodex-test-wipe_screen-ep002
+        - egodex-test-wipe_screen-ep003
+        - egodex-test-wrap_unwrap_food-ep000
+        - egodex-test-wrap_unwrap_food-ep001
+        - egodex-test-wrap_unwrap_food-ep002
+        - egodex-test-wrap_unwrap_food-ep003
+        - egodex-test-write-ep000
+        - egodex-test-write-ep001
+        - egodex-test-write-ep002
+        - egodex-test-write-ep003
+        - egodex-test-zip_unzip_bag-ep000
+        - egodex-test-zip_unzip_bag-ep001
+        - egodex-test-zip_unzip_bag-ep002
+        - egodex-test-zip_unzip_bag-ep003
   egoverse_aria:
     root: egoverse
     clip_sets:
       smoke:
         - egoverse-aria-2026-01-06-03-41-24-917000                           # 2,990 frames
         - egoverse-aria-2026-01-22-19-37-32-131000                           # 3,116 frames
-      leaderboard:                                                         # every 10th clip by date; 20,713 frames
+      pilot:                                                         # every 10th of the first 50 aria clips; 20,713 frames
         - egoverse-aria-2025-09-20-17-42-51-000000
         - egoverse-aria-2025-11-16-04-55-00-132000
         - egoverse-aria-2025-11-24-20-24-01-320000
         - egoverse-aria-2025-12-17-08-29-37-532000
         - egoverse-aria-2026-01-22-19-37-32-131000
+      leaderboard:                                                       # 200 episodes, 873,487 frames
+        - egoverse-aria-2025-09-20-17-42-51-000000
+        - egoverse-aria-2025-09-20-17-47-54-000000
+        - egoverse-aria-2025-09-21-20-44-10-000000
+        - egoverse-aria-2025-09-21-21-01-12-000000
+        - egoverse-aria-2025-09-22-19-42-55-000000
+        - egoverse-aria-2025-09-22-20-27-48-000000
+        - egoverse-aria-2025-09-23-20-19-39-000000
+        - egoverse-aria-2025-09-23-21-58-00-000000
+        - egoverse-aria-2025-09-24-04-38-51-000000
+        - egoverse-aria-2025-09-24-15-01-42-000000
+        - egoverse-aria-2025-09-25-20-08-06-000000
+        - egoverse-aria-2025-09-26-18-58-59-000000
+        - egoverse-aria-2025-09-26-20-32-15-000000
+        - egoverse-aria-2025-10-03-17-06-00-000000
+        - egoverse-aria-2025-10-12-01-51-49-249000
+        - egoverse-aria-2025-10-12-20-39-19-000000
+        - egoverse-aria-2025-10-13-00-04-59-000000
+        - egoverse-aria-2025-10-13-03-53-27-758000
+        - egoverse-aria-2025-10-13-16-22-55-437000
+        - egoverse-aria-2025-10-13-17-53-37-475000
+        - egoverse-aria-2025-10-14-04-30-33-706000
+        - egoverse-aria-2025-10-29-21-54-36-199000
+        - egoverse-aria-2025-10-29-21-54-36-225000
+        - egoverse-aria-2025-10-29-22-01-54-603000
+        - egoverse-aria-2025-10-29-22-02-26-819000
+        - egoverse-aria-2025-10-29-22-02-43-004000
+        - egoverse-aria-2025-10-29-22-04-09-108000
+        - egoverse-aria-2025-10-29-22-05-17-821000
+        - egoverse-aria-2025-10-29-22-05-17-845000
+        - egoverse-aria-2025-10-29-22-06-00-422000
+        - egoverse-aria-2025-10-29-22-06-00-462000
+        - egoverse-aria-2025-11-11-21-51-54-497000
+        - egoverse-aria-2025-11-11-22-02-14-753000
+        - egoverse-aria-2025-11-11-22-15-22-388000
+        - egoverse-aria-2025-11-11-22-28-12-901000
+        - egoverse-aria-2025-11-11-22-36-20-243000
+        - egoverse-aria-2025-11-11-22-40-38-110000
+        - egoverse-aria-2025-11-11-22-45-45-372000
+        - egoverse-aria-2025-11-11-22-51-05-701000
+        - egoverse-aria-2025-11-11-22-55-56-880000
+        - egoverse-aria-2025-11-11-23-03-22-317000
+        - egoverse-aria-2025-11-14-16-10-58-130000
+        - egoverse-aria-2025-11-14-16-18-59-630000
+        - egoverse-aria-2025-11-14-16-37-28-858000
+        - egoverse-aria-2025-11-14-16-55-31-068000
+        - egoverse-aria-2025-11-14-17-05-36-378000
+        - egoverse-aria-2025-11-14-17-09-30-889000
+        - egoverse-aria-2025-11-14-17-13-47-633000
+        - egoverse-aria-2025-11-14-17-15-10-541000
+        - egoverse-aria-2025-11-14-17-18-09-261000
+        - egoverse-aria-2025-11-14-17-21-16-286000
+        - egoverse-aria-2025-11-14-17-26-29-241000
+        - egoverse-aria-2025-11-14-17-35-31-036000
+        - egoverse-aria-2025-11-16-04-50-37-573000
+        - egoverse-aria-2025-11-16-04-54-28-270000
+        - egoverse-aria-2025-11-16-04-55-00-132000
+        - egoverse-aria-2025-11-16-05-03-43-655000
+        - egoverse-aria-2025-11-16-05-04-24-887000
+        - egoverse-aria-2025-11-16-05-12-04-999000
+        - egoverse-aria-2025-11-16-05-13-56-543000
+        - egoverse-aria-2025-11-16-05-21-03-193000
+        - egoverse-aria-2025-11-16-05-30-05-818000
+        - egoverse-aria-2025-11-23-19-41-59-700000
+        - egoverse-aria-2025-11-23-19-44-41-638000
+        - egoverse-aria-2025-11-23-19-50-35-652000
+        - egoverse-aria-2025-11-23-19-53-54-819000
+        - egoverse-aria-2025-11-23-19-55-47-916000
+        - egoverse-aria-2025-11-24-00-10-13-118000
+        - egoverse-aria-2025-11-24-19-40-22-189000
+        - egoverse-aria-2025-11-24-19-43-53-978000
+        - egoverse-aria-2025-11-24-19-44-58-041000
+        - egoverse-aria-2025-11-24-20-15-48-954000
+        - egoverse-aria-2025-11-24-20-16-21-613000
+        - egoverse-aria-2025-11-24-20-23-30-277000
+        - egoverse-aria-2025-11-24-20-23-46-303000
+        - egoverse-aria-2025-11-24-20-24-01-320000
+        - egoverse-aria-2025-11-24-20-27-44-006000
+        - egoverse-aria-2025-11-24-21-32-29-442000
+        - egoverse-aria-2025-11-24-21-33-05-570000
+        - egoverse-aria-2025-11-24-23-58-10-451000
+        - egoverse-aria-2025-11-25-00-00-46-425000
+        - egoverse-aria-2025-11-25-23-52-05-112000
+        - egoverse-aria-2025-11-26-01-21-03-303000
+        - egoverse-aria-2025-11-26-01-21-31-251000
+        - egoverse-aria-2025-11-26-19-00-30-920000
+        - egoverse-aria-2025-11-26-19-01-46-491000
+        - egoverse-aria-2025-11-27-23-12-46-860000
+        - egoverse-aria-2025-11-27-23-17-43-042000
+        - egoverse-aria-2025-11-27-23-18-34-208000
+        - egoverse-aria-2025-11-27-23-46-52-877000
+        - egoverse-aria-2025-11-27-23-47-10-015000
+        - egoverse-aria-2025-11-30-16-25-39-245000
+        - egoverse-aria-2025-11-30-22-28-08-492000
+        - egoverse-aria-2025-12-12-21-57-18-379000
+        - egoverse-aria-2025-12-12-22-05-23-745000
+        - egoverse-aria-2025-12-17-00-15-39-892000
+        - egoverse-aria-2025-12-17-00-29-46-257000
+        - egoverse-aria-2025-12-17-00-41-52-783000
+        - egoverse-aria-2025-12-17-07-30-08-488000
+        - egoverse-aria-2025-12-17-07-32-57-808000
+        - egoverse-aria-2025-12-17-07-35-59-215000
+        - egoverse-aria-2025-12-17-07-39-10-305000
+        - egoverse-aria-2025-12-17-07-46-42-500000
+        - egoverse-aria-2025-12-17-07-59-24-939000
+        - egoverse-aria-2025-12-17-08-10-02-275000
+        - egoverse-aria-2025-12-17-08-19-40-245000
+        - egoverse-aria-2025-12-17-08-25-26-336000
+        - egoverse-aria-2025-12-17-08-29-37-532000
+        - egoverse-aria-2025-12-17-08-33-08-130000
+        - egoverse-aria-2025-12-17-19-27-56-754000
+        - egoverse-aria-2025-12-17-19-38-18-965000
+        - egoverse-aria-2025-12-17-19-41-03-902000
+        - egoverse-aria-2025-12-17-19-51-37-851000
+        - egoverse-aria-2025-12-17-20-09-23-134000
+        - egoverse-aria-2025-12-17-20-14-31-151000
+        - egoverse-aria-2025-12-17-20-15-46-057000
+        - egoverse-aria-2025-12-17-20-21-02-380000
+        - egoverse-aria-2025-12-27-23-09-11-000000
+        - egoverse-aria-2025-12-30-22-36-45-830000
+        - egoverse-aria-2025-12-30-22-36-48-174000
+        - egoverse-aria-2026-01-03-10-26-13-156000
+        - egoverse-aria-2026-01-03-10-40-30-228000
+        - egoverse-aria-2026-01-03-11-00-01-621000
+        - egoverse-aria-2026-01-03-11-06-29-400000
+        - egoverse-aria-2026-01-03-11-21-53-075000
+        - egoverse-aria-2026-01-03-12-11-52-551000
+        - egoverse-aria-2026-01-03-13-02-54-377000
+        - egoverse-aria-2026-01-04-10-21-44-273000
+        - egoverse-aria-2026-01-04-10-24-00-265000
+        - egoverse-aria-2026-01-04-10-24-38-629000
+        - egoverse-aria-2026-01-04-10-25-18-257000
+        - egoverse-aria-2026-01-04-10-25-55-629000
+        - egoverse-aria-2026-01-04-10-26-33-267000
+        - egoverse-aria-2026-01-04-10-27-08-562000
+        - egoverse-aria-2026-01-04-10-27-49-550000
+        - egoverse-aria-2026-01-04-10-33-06-448000
+        - egoverse-aria-2026-01-06-03-40-39-143000
+        - egoverse-aria-2026-01-06-03-41-24-917000
+        - egoverse-aria-2026-01-06-03-44-01-887000
+        - egoverse-aria-2026-01-06-21-31-34-046000
+        - egoverse-aria-2026-01-07-12-09-45-512000
+        - egoverse-aria-2026-01-07-20-44-39-969000
+        - egoverse-aria-2026-01-08-22-07-39-000000
+        - egoverse-aria-2026-01-09-00-41-56-000000
+        - egoverse-aria-2026-01-09-16-32-42-429000
+        - egoverse-aria-2026-01-09-16-57-07-223000
+        - egoverse-aria-2026-01-10-16-08-48-750000
+        - egoverse-aria-2026-01-10-16-36-43-681000
+        - egoverse-aria-2026-01-12-03-40-51-237000
+        - egoverse-aria-2026-01-12-04-31-04-032000
+        - egoverse-aria-2026-01-12-11-27-13-048000
+        - egoverse-aria-2026-01-14-23-22-22-704000
+        - egoverse-aria-2026-01-16-19-19-24-826000
+        - egoverse-aria-2026-01-16-21-59-07-453000
+        - egoverse-aria-2026-01-19-19-36-39-812000
+        - egoverse-aria-2026-01-19-21-38-23-000000
+        - egoverse-aria-2026-01-19-22-59-07-213000
+        - egoverse-aria-2026-01-20-01-39-29-660000
+        - egoverse-aria-2026-01-20-19-48-49-488000
+        - egoverse-aria-2026-01-20-21-22-29-597000
+        - egoverse-aria-2026-01-20-21-32-36-344000
+        - egoverse-aria-2026-01-21-02-21-01-316000
+        - egoverse-aria-2026-01-21-03-47-23-119000
+        - egoverse-aria-2026-01-21-17-16-28-179000
+        - egoverse-aria-2026-01-21-17-34-33-989000
+        - egoverse-aria-2026-01-22-19-37-32-131000
+        - egoverse-aria-2026-01-22-21-30-26-694000
+        - egoverse-aria-2026-01-24-05-29-04-632000
+        - egoverse-aria-2026-01-24-05-29-04-666000
+        - egoverse-aria-2026-01-24-05-29-04-700000
+        - egoverse-aria-2026-03-08-19-40-14-000000
+        - egoverse-aria-2026-03-08-20-08-02-298000
+        - egoverse-aria-2026-03-16-18-21-34-000000
+        - egoverse-aria-2026-03-17-04-17-00-000000
+        - egoverse-aria-2026-03-17-17-30-47-000000
+        - egoverse-aria-2026-04-26-00-27-26-000000
+        - egoverse-aria-2026-04-28-18-30-48-000000
+        - egoverse-aria-2026-04-28-21-04-25-000000
+        - egoverse-aria-2026-04-29-00-47-16-000000
+        - egoverse-aria-2026-04-29-02-31-22-000000
+        - egoverse-aria-2026-04-30-20-41-07-000000
+        - egoverse-aria-2026-04-30-20-53-40-000000
+        - egoverse-aria-2026-04-30-23-18-31-000000
+        - egoverse-aria-2026-05-02-01-59-59-188000
+        - egoverse-aria-2026-05-02-05-02-30-000000
+        - egoverse-aria-2026-05-05-17-53-46-000000
+        - egoverse-aria-2026-05-06-01-27-23-000000
+        - egoverse-aria-2026-05-06-18-57-32-000000
+        - egoverse-aria-2026-05-06-22-24-34-000000
+        - egoverse-aria-2026-05-23-00-42-47-000000
+        - egoverse-aria-2026-05-23-00-55-15-000000
+        - egoverse-aria-2026-05-23-02-25-26-000000
+        - egoverse-aria-2026-05-28-14-50-47-000000
+        - egoverse-aria-2026-06-04-19-57-41-000000
+        - egoverse-aria-2026-06-05-02-40-24-000000
+        - egoverse-aria-2026-06-05-18-22-51-000000
+        - egoverse-aria-2026-06-18-01-09-34-000000
+        - egoverse-aria-2026-07-17-03-32-54-000000
+        - egoverse-aria-2026-10-01-21-10-07-000000
+        - egoverse-aria-2026-10-02-21-24-15-000000
