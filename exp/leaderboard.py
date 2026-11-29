@@ -7,8 +7,9 @@ One table per dataset, one row per method of the study (backends.STUDY), from th
 `results/<tag>/<dataset>/leaderboard.json` (written by `python -m exp.evaluate --clips leaderboard`). A method
 without that summary keeps a TODO row, so the tables show what is still to run. Other run tags (the study variants
 under results/<backend>/studies.md) are left out: their tables live there. Once two methods have results on a
-dataset, the best value of every metric column is marked (bold, with a trophy). The figures next to the tables
-come from `python -m exp.figures`.
+dataset, the best value of every metric column is marked (bold, with a trophy). The tables stay narrow enough to
+read on GitHub: each method's version and GPU go into one fold-out table below them. The figures come from
+`python -m exp.figures`.
 """
 
 import argparse
@@ -32,6 +33,11 @@ COLUMNS = {
 }
 HIGHER_IS_BETTER = {"hand_frames_scored"}
 BEST = "🏆"
+
+
+def short_gpu(name: str) -> str:
+    """A GPU name as the table shows it: "NVIDIA A100-SXM4-40GB" -> "A100 40GB"."""
+    return name.removeprefix("NVIDIA ").replace("-SXM4-", " ").removesuffix(" HBM3")
 
 
 def mark_best(rows: list[dict]) -> dict[tuple[str, str], str]:
@@ -64,8 +70,8 @@ def main(argv: list[str] | None = None) -> int:
         lines = [
             f"**{dataset}**",
             "",
-            "| Method | Version | Clips | " + " | ".join(h for h, _ in COLUMNS.values()) + " | GPU-h / video-h | GPU |",
-            "|---|---|---|" + "---|" * (len(COLUMNS) + 2),
+            "| Method | Clips | " + " | ".join(h for h, _ in COLUMNS.values()) + " | GPU-h / video-h |",
+            "|---|---|" + "---|" * (len(COLUMNS) + 1),
         ]
         for tag in STUDY:
             summary_file = results / tag / dataset / "leaderboard.json"
@@ -84,12 +90,27 @@ def main(argv: list[str] | None = None) -> int:
         for row in rows:
             if row["dataset"] != dataset:
                 continue
-            version = f"`{row['version']}`" if row["version"] else "TODO"
-            cells = [f"`{row['tag']}`", version, row["n_clips"] or "TODO"]
+            cells = [f"`{row['tag']}`", row["n_clips"] or "TODO"]
             cells += [marked[(row["tag"], name)] or "TODO" for name in COLUMNS]
-            cells += [row["gpu_h_per_video_h"] or "TODO", row["gpu"] or "TODO"]
+            cells += [row["gpu_h_per_video_h"] or "TODO"]
             lines.append("| " + " | ".join(cells) + " |")
         tables.append("\n".join(lines))
+
+    # One fold-out table for what makes the rows wide: the version string and the GPU, per method.
+    details = [
+        "<details>",
+        "<summary>Version and GPU of each method</summary>",
+        "",
+        "| Method | Version | GPU |",
+        "|---|---|---|",
+    ]
+    for tag in STUDY:
+        mine = [row for row in rows if row["tag"] == tag]
+        versions = sorted({row["version"] for row in mine if row["version"]})
+        gpus = sorted({short_gpu(g) for row in mine if row["gpu"] for g in row["gpu"].split(" + ")})
+        version = " / ".join(f"`{v}`" for v in versions) or "TODO"
+        details.append(f"| `{tag}` | {version} | {' + '.join(gpus) or 'TODO'} |")
+    tables.append("\n".join([*details, "", "</details>"]))
 
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=list(rows[0]), lineterminator="\n")

@@ -29,20 +29,3 @@ bash scripts/run.sh --backend hawor --dataset egodex --clips leaderboard --tag h
 # the keep row is the leaderboard run: results/hawor/egodex/leaderboard.json
 # "Filled share": hand_filled_share in the predictions' extras (out/hawor/egodex/<clip>.npz)
 ```
-
-## SLAM keyframe buffer
-
-DROID-SLAM keeps at most `slam_buffer` keyframes (`--opt slam_buffer=<n>`, upstream's default 512). Long clips
-can run out of buffer; a larger one costs GPU memory. On the leaderboard sets one aria clip of 9,711 frames
-(`2026-01-03-13-02-54`) runs out, so `hawor` and `ace_hawor` miss it; this study would show whether 1024 recovers it. This is a job setting: a variant is a new run
-(job folder `hawor-v1-66c7d41-b<n>`).
-
-| Buffer | Dataset | Clips | Cam rot err deg | Cam RPE 1 s m | Keyframes used (max) | GPU-h / video-h |
-|---|---|---|---|---|---|---|
-| 512 (default) | TODO | TODO | TODO | TODO | TODO | TODO |
-| 1024 | TODO | TODO | TODO | TODO | TODO | TODO |
-
-```bash
-bash scripts/run.sh --backend hawor --dataset egoverse_aria --clips leaderboard --tag hawor_b1024 --opt slam_buffer=1024
-# "Keyframes used": slam_keyframes in the predictions' extras
-```

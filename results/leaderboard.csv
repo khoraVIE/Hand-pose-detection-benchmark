@@ -1,5 +1,5 @@
 tag,dataset,version,n_clips,hand_pa_mpjpe_mm,hand_ra_mpjpe_mm,cam_rot_err_deg,cam_rpe_1s_m,hand_frames_scored,gpu_h_per_video_h,gpu
-mint,egodex,v1-1bd21e4-w32-smooth-p0p6-r378x518,200,10.7,22.6,0.80,0.006,0.994,2.75,NVIDIA A100-SXM4-40GB + NVIDIA H100 80GB HBM3
+mint,egodex,v1-1bd21e4-w32-smooth-p0p6-r378x518,200,10.7,22.6,0.80,0.006,0.994,2.69,NVIDIA A100-SXM4-40GB
 hawor,egodex,v1-66c7d41-fill0p3,198,11.7,27.4,0.42,0.014,0.996,17.97,NVIDIA A100-SXM4-40GB
 dynhamr,egodex,v1-fa9cd74-2a5b8ee-vipe-fill0p3,200,13.1,31.5,0.29,0.017,0.998,32.86,NVIDIA A100-SXM4-40GB
 ace_vipe,egodex,v1-k-59da83b-tiled-w832-vipe-p0p5,200,11.2,23.1,0.29,0.007,0.994,7.47,NVIDIA A100-SXM4-40GB
