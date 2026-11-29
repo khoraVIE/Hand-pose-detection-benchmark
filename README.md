@@ -1,118 +1,157 @@
 # Hand Pose Detection Benchmark
 
-A study of **egocentric hand and camera pose estimation**: given a first-person video, where is the camera and
-where are both hands, in 3D, on every frame?
+Given a first-person video, where is the camera, and where are both hands, in 3D, on every frame? This repo runs
+published methods for that question on the same egocentric clips and scores them all the same way.
 
-This repo puts published methods behind one interface, runs them on public egocentric clips that come with device
-ground truth, and scores them all with the same metrics. It is built so that swapping a model or a dataset is one
-file:
+![The input video, the device's own hand tracking, and four methods' hands on an EgoDex clip](results/figures/demo_egodex.gif)
 
-- a **backend** (`backends/<name>.py`) turns a clip into the canonical pose format,
-- a **dataset** (`data_provider/<name>.py`) turns its own storage into clips and ground truth,
-- everything else (`run.py`, the metrics, the leaderboard) only knows those two interfaces.
+*An EgoDex clip (pouring a drink). Top left is the input video. The other panels draw each method's 3D hands, seen
+through its own camera. Ground truth is the Apple Vision Pro's hand tracking. The three ACE-Ego-Hand rows share their
+hands, so one panel shows them. Made with `python -m exp.demo`; there is also an
+[mp4](results/figures/demo_egodex.mp4).*
 
-> **Status: work in progress.** The pose format, both datasets, the metrics and all six backends are in place and
-> benchmarked on 200 episodes per dataset. See [Roadmap](#roadmap) for what comes next.
+## TL;DR
+
+- **Six methods, 400 clips.** MINT, HaWoR, Dyn-HaMR and three versions of ACE-Ego-Hand, each run on 200 EgoDex and
+  200 EgoVerse Aria episodes (9 hours of video). Both datasets come with the recording device's own hand and camera
+  tracking as ground truth.
+- **Best hands: MINT.** It has the lowest hand error on both datasets and is among the cheapest to run.
+  ACE-Ego-Hand is close behind.
+- **Best camera: LingBot-Map** (the `ace_lingbot` row). On Aria it loses the camera on 1 clip in 200. The other
+  camera trackers lose it on 11 to 17 % of the Aria clips.
+- **One interface for everything.** A method or a dataset is one Python file. The [tutorials](#tutorials) show how
+  to read the results, add your own method and tune one.
+
+## Contents
+
+- [Leaderboard](#leaderboard)
+- [Studies](#studies)
+- [Methods](#methods)
+- [Datasets](#datasets)
+- [Getting started](#getting-started)
+- [Tutorials](#tutorials)
+- [Pose format](#pose-format)
+- [Metrics](#metrics)
+- [Project structure](#project-structure)
+- [Roadmap](#roadmap)
+- [References](#references)
+- [Contact](#contact)
+- [Acknowledgement](#acknowledgement)
 
 ## Leaderboard
 
-One row per method, on a fixed clip set per dataset (the `leaderboard` sets in
-[`data_provider/manifest.yaml`](data_provider/manifest.yaml)). Lower is better except *Hands scored*. The tables
-are generated from [`results/leaderboard.csv`](results/leaderboard.csv) by `python -m exp.leaderboard`; do not
-edit them by hand.
+One row per method. Lower is better, except *Hands scored*. 🏆 marks the best value in each column.
+
+`python -m exp.leaderboard` writes these tables from [`results/leaderboard.csv`](results/leaderboard.csv).
+Don't edit them by hand.
 
 <!-- leaderboard:start -->
 **egodex**
 
-| Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
-|---|---|---|---|---|---|---|---|---|---|
-| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 200 | **10.7** 🏆 | **22.6** 🏆 | 0.80 | **0.006** 🏆 | 0.994 | 2.75 | NVIDIA A100-SXM4-40GB + NVIDIA H100 80GB HBM3 |
-| `hawor` | `v1-66c7d41-fill0p3` | 198 | 11.7 | 27.4 | 0.42 | 0.014 | 0.996 | 17.97 | NVIDIA A100-SXM4-40GB |
-| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 200 | 13.1 | 31.5 | **0.29** 🏆 | 0.017 | **0.998** 🏆 | 32.86 | NVIDIA A100-SXM4-40GB |
-| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 200 | 11.2 | 23.1 | **0.29** 🏆 | 0.007 | 0.994 | 7.47 | NVIDIA A100-SXM4-40GB |
-| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 198 | 11.2 | 23.1 | 0.42 | 0.014 | 0.994 | 1.41 | NVIDIA A100-SXM4-40GB |
-| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 200 | 11.2 | 23.1 | 0.81 | 0.009 | 0.994 | 9.77 | NVIDIA A100-SXM4-40GB |
+| Method | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h |
+|---|---|---|---|---|---|---|---|
+| `mint` | 200 | **10.7** 🏆 | **22.6** 🏆 | 0.80 | **0.006** 🏆 | 0.994 | 2.69 |
+| `hawor` | 198 | 11.7 | 27.4 | 0.42 | 0.014 | 0.996 | 17.97 |
+| `dynhamr` | 200 | 13.1 | 31.5 | **0.29** 🏆 | 0.017 | **0.998** 🏆 | 32.86 |
+| `ace_vipe` | 200 | 11.2 | 23.1 | **0.29** 🏆 | 0.007 | 0.994 | 7.47 |
+| `ace_hawor` | 198 | 11.2 | 23.1 | 0.42 | 0.014 | 0.994 | 1.41 |
+| `ace_lingbot` | 200 | 11.2 | 23.1 | 0.81 | 0.009 | 0.994 | 9.77 |
 
 **egoverse_aria**
 
-| Method | Version | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h | GPU |
-|---|---|---|---|---|---|---|---|---|---|
-| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | 200 | **9.0** 🏆 | **23.9** 🏆 | 11.71 | 0.028 | 0.931 | 2.08 | NVIDIA A100-SXM4-40GB + NVIDIA H100 80GB HBM3 |
-| `hawor` | `v1-66c7d41-fill0p3` | 199 | 13.3 | 59.4 | 5.64 | 0.071 | 0.807 | 6.49 | NVIDIA A100-SXM4-40GB |
-| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | 199 | 12.0 | 49.2 | 8.23 | 0.164 | **0.978** 🏆 | 8.21 | NVIDIA A100-SXM4-40GB |
-| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | 200 | 9.8 | 24.0 | 8.19 | **0.025** 🏆 | 0.930 | 5.23 | NVIDIA A100-SXM4-40GB |
-| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | 199 | 9.8 | 24.0 | 5.64 | 0.071 | 0.930 | 0.37 | NVIDIA A100-SXM4-40GB |
-| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | 200 | 9.8 | 24.0 | **1.33** 🏆 | 0.027 | 0.930 | 5.90 | NVIDIA A100-SXM4-40GB |
+| Method | Clips | PA-MPJPE mm | RA-MPJPE mm | Cam rot deg | Cam RPE 1 s m | Hands scored | GPU-h / video-h |
+|---|---|---|---|---|---|---|---|
+| `mint` | 200 | **9.0** 🏆 | **23.9** 🏆 | 11.71 | 0.028 | 0.931 | 2.08 |
+| `hawor` | 199 | 13.3 | 59.4 | 5.64 | 0.071 | 0.807 | 6.49 |
+| `dynhamr` | 199 | 12.0 | 49.2 | 8.23 | 0.164 | **0.978** 🏆 | 8.21 |
+| `ace_vipe` | 200 | 9.8 | 24.0 | 8.19 | **0.025** 🏆 | 0.930 | 5.23 |
+| `ace_hawor` | 199 | 9.8 | 24.0 | 5.64 | 0.071 | 0.930 | 0.37 |
+| `ace_lingbot` | 200 | 9.8 | 24.0 | **1.33** 🏆 | 0.027 | 0.930 | 5.90 |
+
+<details>
+<summary>Version and GPU of each method</summary>
+
+| Method | Version | GPU |
+|---|---|---|
+| `mint` | `v1-1bd21e4-w32-smooth-p0p6-r378x518` | A100 40GB + H100 80GB |
+| `hawor` | `v1-66c7d41-fill0p3` | A100 40GB |
+| `dynhamr` | `v1-fa9cd74-2a5b8ee-vipe-fill0p3` | A100 40GB |
+| `ace_vipe` | `v1-k-59da83b-tiled-w832-vipe-p0p5` | A100 40GB |
+| `ace_hawor` | `v1-k-59da83b-tiled-w832-hawor-p0p5` | A100 40GB |
+| `ace_lingbot` | `v1-k-59da83b-tiled-w832-lingbot-p0p5` | A100 40GB |
+
+</details>
 <!-- leaderboard:end -->
 
-**How much data is behind these numbers.** 200 episodes per dataset, fixed in
-[`data_provider/manifest.yaml`](data_provider/manifest.yaml) with the rule that picked them. Every method runs on the
-same clips, and a change to a set resets every row. The episodes are also on the team's Hugging Face dataset, with
-their lists (see [`data_provider/README.md`](data_provider/README.md#download)).
+**The data behind the numbers.** Each dataset has a fixed set of 200 episodes, listed in
+[`data_provider/manifest.yaml`](data_provider/manifest.yaml) together with the rule that picked them. Every method
+runs on the same clips. The episodes are also on the team's Hugging Face dataset (see
+[`data_provider/README.md`](data_provider/README.md#download)).
 
-| Dataset | Leaderboard set | Frames | Video | Drawn from |
+| Dataset | Episodes | Frames | Video | How they were picked |
 |---|---|---|---|---|
-| `egodex` | the first four test episodes of each of the 52 tasks, skipping episodes under 3 s, plus two to make 200 | 106,577 | 59 min | the 1,089 episodes of the test split's 52 tasks |
-| `egoverse_aria` | 200 episodes spread evenly over the release in date order, none over 10,000 frames (5.5 min) | 873,487 | 8.1 h | the 2,576 Project Aria episodes of the release on 2026-11-25 |
+| `egodex` | 200 | 106,577 | 59 min | the first four test episodes of each of the 52 tasks, skipping any under 3 s |
+| `egoverse_aria` | 200 | 873,487 | 8.1 h | spread evenly over the 2,576 Aria episodes of the release, none over 5.5 min |
 
-The first, smaller sets (20 EgoDex and 5 aria episodes) are kept as the `pilot` sets.
+The first, smaller sets (20 EgoDex and 5 Aria episodes) are still there as the `pilot` sets.
 
-How to read it:
+**How to read the table.**
 
-- **PA-MPJPE** is hand shape only; **RA-MPJPE** adds hand orientation; the camera columns compare trajectories.
-  Definitions are under [Metrics](#metrics).
+- **PA-MPJPE** measures hand shape only. **RA-MPJPE** adds the hand's orientation. The camera columns compare the
+  camera paths. [Metrics](#metrics) defines each one.
 - **Hands scored** is the share of frames where the ground truth has a hand and the method predicted one. A method
-  that drops hard frames scores better on the frames it keeps, so read the error columns together with it.
-- **GPU-h / video-h** is wall time on one GPU per hour of video, on the GPU named in the last column. Each clip is
-  its own job, so it includes loading the model (which dominates on clips of a few seconds).
-- On EgoDex, absolute hand positions are indicative only (see the caveat under [Metrics](#metrics)).
-- A method that fails on a clip is scored on the others; the Clips column shows how many it scored. `hawor` and
-  `ace_hawor` miss the two static-camera EgoDex `play_piano` clips and one long aria clip (DROID-SLAM runs out of
-  keyframes), and `dynhamr` misses one aria clip where its loss turns NaN. These are upstream failures.
+  that skips hard frames looks better on the frames it keeps, so read it next to the error columns.
+- **GPU-h / video-h** is GPU time per hour of video. It includes loading the model for every clip. Every method ran
+  on NVIDIA A100 40GB GPUs, except two MINT clips on Aria that ran on an H100. The fold-out table under the scores lists
+  the GPUs.
+- **Clips** is how many clips a method was scored on. HaWoR and `ace_hawor` fail on two EgoDex clips where the
+  camera barely moves, and on one long Aria clip. Dyn-HaMR fails on one Aria clip. These failures come from the
+  upstream code.
+- On EgoDex, absolute hand positions are only indicative. The caveat is under [Metrics](#metrics).
 
-### Studies
+## Studies
 
-Smaller questions answered on the way, each with its own table, kept per backend under `results/<backend>/`
-(`studies.md`, or a notebook when the study has code):
+Smaller questions, answered on the way. Each one has its own table in `results/<backend>/studies.md`.
 
-- [`results/mint/studies.md`](results/mint/studies.md): the presence threshold, the focal correction.
-- [`results/hawor/studies.md`](results/hawor/studies.md): the infilled frames, the SLAM keyframe buffer.
-- [`results/ace/studies.md`](results/ace/studies.md): the camera stage (the three leaderboard rows), the presence threshold.
-- [`results/dynhamr/studies.md`](results/dynhamr/studies.md): the interpolated frames.
+- [MINT](results/mint/studies.md): the presence threshold, and correcting MINT's focal length.
+- [HaWoR](results/hawor/studies.md): the hand frames HaWoR fills in when it can't see a hand.
+- [ACE-Ego-Hand](results/ace/studies.md): which camera tracker to pair it with, and the presence threshold.
+- [Dyn-HaMR](results/dynhamr/studies.md): the hand frames Dyn-HaMR interpolates.
 
 ## Methods
 
-| `--backend` | Hands | Camera | Metric scale from | Adapter | Env | Verified on a GPU |
-|---|---|---|---|---|---|---|
-| `mint` | MINT (hands and camera from one model) | MINT | the model | ✅ | ✅ | ✅ H100 |
-| `hawor` | HaWoR, with WiLoR detection and motion infilling | masked DROID-SLAM | Metric3D | ✅ | ✅ | ✅ A100 |
-| `dynhamr` | HaMeR per frame (WiLoR's detector), then Dyn-HaMR's optimisation over the clip | ViPE, rescaled by the optimisation | ViPE | ✅ | ✅ | ⬜ |
-| `ace_vipe` | ACE-Ego-Hand | ViPE | ViPE | ✅ | ✅ | ✅ A100 |
-| `ace_hawor` | ACE-Ego-Hand | HaWoR's camera stage (masked DROID-SLAM) | Metric3D | ✅ | ✅ | ✅ A100 |
-| `ace_lingbot` | ACE-Ego-Hand | LingBot-Map | Metric3D depth on 24 frames | ✅ | ✅ | ✅ A100 |
+| `--backend` | Hands | Camera | Metric scale from |
+|---|---|---|---|
+| `mint` | MINT: hands and camera from one model | MINT | the model |
+| `hawor` | HaWoR, with WiLoR detection and motion infilling | masked DROID-SLAM | Metric3D |
+| `dynhamr` | HaMeR on each frame, then Dyn-HaMR's optimisation over the clip | ViPE, rescaled by the optimisation | ViPE |
+| `ace_vipe` | ACE-Ego-Hand | ViPE | ViPE |
+| `ace_hawor` | ACE-Ego-Hand | HaWoR's camera (masked DROID-SLAM) | Metric3D |
+| `ace_lingbot` | ACE-Ego-Hand | LingBot-Map | Metric3D depth on 24 frames |
 
-Upstream repos and pinned commits are in [`backends/envs/README.md`](backends/envs/README.md).
+All six run end to end on an A100. [`backends/envs/README.md`](backends/envs/README.md) lists the upstream repos
+and the commits they are pinned to.
 
 ## Datasets
 
 | `--dataset` | Source | Ground truth | Scored |
 |---|---|---|---|
-| `egodex` | EgoDex test split (Apple Vision Pro, 1080p) | ARKit camera pose + 25 joints per hand | camera and hands |
-| `egoverse_aria` | EgoVerse, Project Aria episodes (640x480) | Aria MPS camera pose + 21 landmarks per hand | camera and hands (no thumb base joint) |
+| `egodex` | EgoDex test split (Apple Vision Pro, 1080p) | ARKit camera pose and 25 joints per hand | camera and hands |
+| `egoverse_aria` | EgoVerse, Project Aria episodes (640x480) | Aria MPS camera pose and 21 landmarks per hand | camera and hands, without the thumb base joint |
 
-Download steps and how to add a dataset: [`data_provider/README.md`](data_provider/README.md).
+[`data_provider/README.md`](data_provider/README.md) explains how to download them and how to add a dataset.
 
 ## Getting started
 
-### 1. Installation
+### 1. Install
 
-The core env runs everything except the models (Python 3.11+):
+The core env runs everything except the models. It needs Python 3.11 or later.
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Each backend runs in its own env, built by its setup script under `backends/envs/<backend>/`
+Each method runs in its own env, built by a setup script under `backends/envs/<backend>/`
 ([`backends/envs/README.md`](backends/envs/README.md)). For MINT:
 
 ```bash
@@ -121,113 +160,125 @@ bash backends/envs/mint/setup_env.sh
 python backends/envs/mint/download_models.py --mano-source <folder with your MANO_LEFT.pkl and MANO_RIGHT.pkl>
 ```
 
-`ffmpeg` must be on `PATH` for backends that need a resized video (MINT does).
+MINT also needs `ffmpeg` on your `PATH`.
 
-### 2. Prepare data
+### 2. Get the data
 
-Download the clips of the `smoke` sets (two short clips per dataset) under `data/`, following
+Download the `smoke` clips first. They are two short clips per dataset. Follow
 [`data_provider/README.md`](data_provider/README.md), then check them:
 
 ```bash
 pytest -m integration -k smoke_clips
 ```
 
-### 3. Quick test
+### 3. Try it
 
-See what a run would do, without data, env or GPU:
+See what a run would do. This needs no data, env or GPU:
 
 ```bash
 python run.py --backend mint --dataset egodex --clips smoke --dry-run
 ```
 
-Then run it for real (two short clips, a few minutes including the model load), and check the numbers against
-ours:
+Then run it for real and check the numbers against ours. It takes a few minutes, mostly loading the model.
 
 ```bash
 bash scripts/egodex/mint.sh
 pytest -m integration
 ```
 
-The job runs on the GPU of the current machine. On a cluster or in a container, say how to reach a GPU once in
-[`scripts/config.sh`](scripts/config.sh) (or a personal, uncommitted `scripts/config.local.sh`), for example
-`JOB_LAUNCHER="srun --gres=gpu:1"`; every script then uses it.
+Jobs run on the GPU of the machine you are on. On a cluster or in a container, set `JOB_LAUNCHER` once in
+[`scripts/config.sh`](scripts/config.sh), for example `JOB_LAUNCHER="srun --gres=gpu:1"`. For a personal setting,
+use `scripts/config.local.sh`, which git ignores.
 
-### 4. Evaluate
+### 4. Run and score a method
 
-Every script under `scripts/<dataset>/<backend>.sh` does the first two of these steps:
+Each script under `scripts/<dataset>/<backend>.sh` runs the first two steps:
 
 ```bash
-python run.py --backend mint --dataset egodex --clips leaderboard        # predictions -> out/mint/egodex/
-python -m exp.evaluate --tag mint --dataset egodex --clips leaderboard   # metrics -> results/mint/egodex/
-python -m exp.leaderboard                                                # results/leaderboard.csv + the tables above
+python run.py --backend mint --dataset egodex --clips leaderboard        # predictions in out/mint/egodex/
+python -m exp.evaluate --tag mint --dataset egodex --clips leaderboard   # metrics in results/mint/egodex/
+python -m exp.leaderboard                                                # results/leaderboard.csv and the tables
 ```
 
-- `--clips` takes a clip set of `data_provider/manifest.yaml` (`smoke`, `leaderboard`), `all`, or clip ids.
-- `--opt key=value` passes a setting to the backend; give such a variant its own `--tag` so it gets its own
-  predictions, results and leaderboard row: `--tag mint_p02 --opt presence_threshold=0.2`.
-- `--job-cmd` replaces the backend's launcher command, for example
-  `--job-cmd "srun --gres=gpu:1 backends/envs/mint/run_job.sh"`; the scripts build it from `JOB_LAUNCHER` in
-  `scripts/config.sh`.
+- `--clips` takes a clip set from `data_provider/manifest.yaml` (`smoke`, `pilot`, `leaderboard`), `all`, or a
+  list of clip ids.
+- `--opt key=value` passes a setting to the method. Give each variant its own `--tag`, for example
+  `--tag mint_p02 --opt presence_threshold=0.2`, so its results don't overwrite the default run.
+- `--job-cmd` replaces the method's launch command, for example
+  `--job-cmd "srun --gres=gpu:1 backends/envs/mint/run_job.sh"`.
 
-### 5. Develop your own model
+Running all six methods on both 200-clip sets takes about 300 GPU-hours. Use `--clips pilot` or `smoke` for
+quick checks.
 
-- Add `backends/<name>.py`: a class with a `name`, a `version` and a `run(clip, dataset, work_dir)` that returns a
-  `ClipPose` ([`pose_format.py`](pose_format.py)). If your model runs as a command in its own env, start from
-  [`backends/mint.py`](backends/mint.py): subclass `JobBackend`, point `default_cmd` at your launcher and write
-  `read_export`. Register the class in [`backends/__init__.py`](backends/__init__.py).
-- Add `scripts/<dataset>/<name>.sh` (copy `scripts/egodex/mint.sh` and change `BACKEND`), run it, and your row
-  appears in the leaderboard.
+### 5. Add your own method
 
-Reading order for the code: `scripts/egodex/mint.sh` → `run.py` → `backends/base.py` → `backends/mint.py` →
-`data_provider/base.py` → `exp/evaluate.py` → `utils/metrics.py`.
+Write `backends/<name>.py` with a class that has a `name`, a `version` and a
+`run(clip, dataset, work_dir)` method that returns a `ClipPose` ([`pose_format.py`](pose_format.py)). If your
+model needs its own env, start from [`backends/mint.py`](backends/mint.py). Register the class in
+[`backends/__init__.py`](backends/__init__.py), copy `scripts/egodex/mint.sh` for your method, and run it. Your row
+then appears in the leaderboard.
+
+The [second tutorial](tutorial/02_add_your_own_backend.ipynb) builds two small backends step by step.
+
+To read the code, start with `scripts/egodex/mint.sh`, then `run.py`, `backends/base.py`, `backends/mint.py`,
+`data_provider/base.py`, `exp/evaluate.py` and `utils/metrics.py`.
+
+## Tutorials
+
+Three notebooks in [`tutorial/`](tutorial/). Each one runs on a CPU.
+
+| Notebook | What it shows | What it needs |
+|---|---|---|
+| [1. Read the results](tutorial/01_read_the_results.ipynb) | the leaderboard, per-clip results, one prediction against the ground truth | the repo; per-clip results and data for the later parts |
+| [2. Add your own backend](tutorial/02_add_your_own_backend.ipynb) | an in-process backend and a job backend, built, run and scored | nothing (uses the EgoDex smoke clip if you have it) |
+| [3. Tune MINT](tutorial/03_mint_tuning.ipynb) | sweeping MINT's read-time settings without a new GPU run | MINT's finished jobs and the data |
 
 ## Pose format
 
-The one contract between backends and metrics ([`pose_format.py`](pose_format.py)), saved as one `.npz` per clip.
-Per frame:
+Every method writes the same format ([`pose_format.py`](pose_format.py)), one `.npz` file per clip. Per frame:
 
-- `camera_to_world`: 4x4, OpenCV camera axes (x right, y down, z forward);
-- `left` / `right`: 21 hand joints in the world frame, metres, MANO-21 order (wrist, then thumb to pinky, palm
-  out), with a confidence in [0, 1];
-- a hand that is not tracked on a frame is NaN with confidence 0; camera poses are never NaN.
+- `camera_to_world`: a 4x4 matrix with OpenCV camera axes (x right, y down, z forward).
+- `left` and `right`: 21 hand joints each, in the world frame, in metres, in MANO-21 order (wrist first, then
+  thumb to pinky). Each hand has a confidence between 0 and 1.
+- A hand that isn't tracked on a frame is NaN, with confidence 0. The camera is never NaN.
 
-The world frame is the method's own. No prediction is fitted to ground truth at inference; the metrics do the
+The world frame is the method's own. Nothing is fitted to the ground truth when a method runs. The metrics do the
 alignments they state.
 
 ## Metrics
 
-All metrics are unfiltered: every frame where the ground truth has the hand (or camera) and the method made a
-prediction counts ([`utils/metrics.py`](utils/metrics.py)).
+Every frame counts where the ground truth has the hand (or camera) and the method predicted one. Nothing is
+filtered out. The code is in [`utils/metrics.py`](utils/metrics.py).
 
 | Metric | Meaning |
 |---|---|
-| `hand_pa_mpjpe_mm` | per-frame Procrustes-aligned joint error: hand shape only |
-| `hand_ra_mpjpe_mm` | wrist-relative joint error in camera space: shape + orientation |
-| `hand_cam_mpjpe_mm` | absolute camera-space joint error: needs correct placement and metric scale |
-| `hand_ga_mpjpe_mm` | world-frame joint error after aligning the camera trajectories |
+| `hand_pa_mpjpe_mm` | joint error after aligning each frame's hand (Procrustes): hand shape only |
+| `hand_ra_mpjpe_mm` | joint error relative to the wrist, in camera space: shape and orientation |
+| `hand_cam_mpjpe_mm` | absolute joint error in camera space: needs the right position and metric scale |
+| `hand_ga_mpjpe_mm` | joint error in the world frame, after aligning the camera paths |
 | `hand_frames_scored` | share of frames with ground truth and a prediction for at least one hand |
-| `hand_gt_visible`, `*_vis_mm` | share of scored frames whose ground-truth wrist projects into the image, and the hand metrics on those frames only |
-| `hand_det_map` | hand detection AP at IoU 0.5: predicted hands as image boxes against the device's |
-| `cam_rot_err_deg` | mean camera rotation error after a rigid alignment of the trajectories |
-| `cam_ate_m` / `cam_ate_scaled_m` | camera translation RMSE after rigid / similarity alignment |
-| `cam_rpe_1s_m` | mean error of 1 s relative camera translations (drift; no alignment) |
-| `cam_path_len_pred_m` vs `cam_path_len_gt_m` | metric-scale check (ratio near 1 = scale right); `cam_scale` is the fitted scale |
+| `hand_gt_visible`, `*_vis_mm` | share of scored frames whose true wrist is inside the image, and the hand metrics on those frames only |
+| `hand_det_map` | hand detection AP at IoU 0.5, comparing predicted and true hands as image boxes |
+| `cam_rot_err_deg` | mean camera rotation error after a rigid alignment of the paths |
+| `cam_ate_m` / `cam_ate_scaled_m` | camera position error (RMSE) after a rigid / similarity alignment |
+| `cam_rpe_1s_m` | mean error of the camera's movement over 1 s: drift, no alignment |
+| `cam_path_len_pred_m` vs `cam_path_len_gt_m` | checks the metric scale: a ratio near 1 means the scale is right. `cam_scale` is the fitted scale |
 
-**EgoDex caveat.** Apple's EgoDex notes say 2D reprojections of the ARKit joints "may not exactly match the hand
-joints in the video", because the RGB is synthesised from several headset cameras. So `hand_cam_mpjpe`,
-`hand_ga_mpjpe` and the visibility split are indicative only on EgoDex; PA and RA are the reliable hand numbers
-there, and the camera metrics are unaffected.
+**EgoDex caveat.** Apple notes that EgoDex's hand joints, projected into the video, "may not exactly match the hand
+joints in the video". The video is synthesised from several headset cameras. So on EgoDex, treat
+`hand_cam_mpjpe`, `hand_ga_mpjpe` and the visibility split as indicative only. PA and RA are the reliable hand
+numbers there. The camera metrics are not affected.
 
 ## Project structure
 
 ```
 run.py                    python run.py --backend <name> --dataset <name> --clips <set>: predictions
-pose_format.py            the canonical pose format every backend writes
+pose_format.py            the pose format every method writes
 backends/
   __init__.py             name -> class (the --backend flag)
   base.py                 Pose4DBackend (the interface) and JobBackend (stage the video, run a job, read its export)
   mint.py                 the reference backend
-  envs/<backend>/         per backend: env setup, weight download, job launcher
+  envs/<backend>/         per method: env setup, weight download, job launcher
 third_party/              the upstream methods, as submodules pinned to one commit
 data_provider/
   __init__.py             name -> class (the --dataset flag)
@@ -235,75 +286,76 @@ data_provider/
   egodex.py  egoverse.py  the two datasets
   manifest.yaml           dataset folders and clip sets
 exp/
-  evaluate.py             score a run: per-clip CSV + summary JSON
-  leaderboard.py          summaries -> results/leaderboard.csv + the README tables
+  evaluate.py             score a run: per-clip CSV and a summary JSON
+  leaderboard.py          summaries -> results/leaderboard.csv and the README tables
+  figures.py              the leaderboard figures in results/figures/
+  demo.py                 the demo collage at the top of this README
 utils/
   metrics.py  alignment.py  joints.py
 scripts/
-  config.sh               data folder, default clip set, how jobs reach a GPU (config.local.sh: personal, not in git)
-  <dataset>/<backend>.sh  run + evaluate, one per pair
-results/                  leaderboard.csv and <backend>/studies.md (committed);
+  config.sh               data folder, default clip set, how jobs reach a GPU
+  <dataset>/<backend>.sh  run and score, one per pair
+tutorial/                 three notebooks: read the results, add a backend, tune MINT
+results/                  leaderboard.csv, figures/ (with the demo) and <backend>/studies.md (committed);
                           per run <tag>/<dataset>/<clip set>.csv|json (local only)
 tests/                    unit tests (no data, no GPU); `pytest -m integration` for the data checks
 ```
 
-Not in git: `data/` (datasets, weights, envs) and `out/` (predictions, job files).
+`data/` (datasets, weights, envs) and `out/` (predictions, job files) are not in git.
 
 ## Roadmap
 
 | Step | State |
 |---|---|
-| Skeleton: pose format, backend and dataset interfaces, `run.py --dry-run` | ✅ done |
-| Datasets: EgoDex, EgoVerse aria, smoke clip sets | ✅ done |
+| Pose format, backend and dataset interfaces, `run.py --dry-run` | ✅ done |
+| Datasets: EgoDex and EgoVerse Aria, with smoke clip sets | ✅ done |
 | Metrics, checked against our earlier MINT evaluation on the EgoDex smoke clips | ✅ done |
-| MINT: adapter | ✅ done |
-| MINT: env, weights, job (`backends/envs/mint/`), upstream as a pinned submodule; quick test run on an H100 | ✅ done |
-| HaWoR: adapter, env, weights, job (`backends/envs/hawor/`), upstream as a pinned submodule; smoke run on an A100 | ✅ done |
-| ACE-Ego-Hand (three camera variants), Dyn-HaMR: adapters, envs, jobs (`backends/envs/ace`, `vipe`, `lingbot`, `dynhamr`); upstream as pinned submodules | ✅ done |
-| The first clip sets, now the `pilot` sets (20 EgoDex episodes, 5 aria episodes) | ✅ done |
-| Leaderboard runs: MINT, HaWoR | ✅ done |
-| Leaderboard runs: Dyn-HaMR, the three ACE-Ego-Hand variants, on the same clips | ✅ done |
-| The `leaderboard` sets: 200 EgoDex and 200 aria episodes, every method run on them | ✅ done |
+| All six methods: adapters, envs and jobs, with upstream code pinned as submodules | ✅ done |
+| The `pilot` sets (20 EgoDex and 5 Aria episodes), every method run on them | ✅ done |
+| The `leaderboard` sets (200 EgoDex and 200 Aria episodes), every method run on them | ✅ done |
 | Studies: MINT presence threshold and focal correction, HaWoR infilled frames, ACE presence threshold, Dyn-HaMR interpolated frames | ✅ done (`results/<backend>/studies.md`) |
-| Studies: HaWoR SLAM keyframe buffer (a new run) | ⬜ todo |
-| `tutorial/` notebooks: read the results, add your own backend, MINT tuning | ⬜ todo |
-| Licence, and a licence table for the upstream methods | ⬜ todo |
+| `tutorial/` notebooks: read the results, add your own backend, tune MINT | ✅ done |
 
 ## References
 
-The methods, components and datasets this study compares:
+The methods, components and datasets this study compares.
 
-- **MINT** — Zhu et al., *MINT: A Unified Model for World-Space Camera and Hand Motion Estimation from Scalable
+<details>
+<summary>Show all 12 references</summary>
+
+- **MINT**: Zhu et al., *MINT: A Unified Model for World-Space Camera and Hand Motion Estimation from Scalable
   Egocentric Pipeline Supervision*, 2026. [arXiv:2609.04958](https://arxiv.org/abs/2609.04958) ·
   [code](https://github.com/wuji-technology/wuji-ego-mint)
-- **HaWoR** — Zhang, Deng, Ma, Potamias, *HaWoR: World-Space Hand Motion Reconstruction from Egocentric Videos*,
+- **HaWoR**: Zhang, Deng, Ma, Potamias, *HaWoR: World-Space Hand Motion Reconstruction from Egocentric Videos*,
   CVPR 2025. [arXiv:2501.02973](https://arxiv.org/abs/2501.02973) · [code](https://github.com/ThunderVVV/HaWoR)
-- **Dyn-HaMR** — Yu, Zafeiriou, Birdal, *Dyn-HaMR: Recovering 4D Interacting Hand Motion from a Dynamic Camera*,
+- **Dyn-HaMR**: Yu, Zafeiriou, Birdal, *Dyn-HaMR: Recovering 4D Interacting Hand Motion from a Dynamic Camera*,
   CVPR 2025. [arXiv:2412.12861](https://arxiv.org/abs/2412.12861) · [code](https://github.com/ZhengdiYu/Dyn-HaMR)
-- **ACE-Ego-Hand** — *ACE-Ego-Hand: Repurposing Video Diffusion Models for Occlusion-Robust Egocentric 3D Hand
+- **ACE-Ego-Hand**: *ACE-Ego-Hand: Repurposing Video Diffusion Models for Occlusion-Robust Egocentric 3D Hand
   Motion Recovery*, 2026. [arXiv:2608.20308](https://arxiv.org/abs/2608.20308) ·
   [code](https://github.com/ggxxii/ACE-Ego-Hand)
-- **HaMeR** — Pavlakos, Shan, Radosavovic, Kanazawa, Fouhey, Malik, *Reconstructing Hands in 3D with Transformers*,
-  CVPR 2024. [arXiv:2312.05251](https://arxiv.org/abs/2312.05251) · [code](https://github.com/geopavlakos/hamer)
-  (Dyn-HaMR's per-frame hands, through its fork)
-- **WiLoR** — Potamias, Zhang, Deng, Zafeiriou, *WiLoR: End-to-end 3D Hand Localization and Reconstruction in-the-wild*,
-  CVPR 2025. [arXiv:2409.12259](https://arxiv.org/abs/2409.12259) · [code](https://github.com/rolpotamias/WiLoR)
-  (the hand detector HaWoR and Dyn-HaMR use)
-- **Metric3D v2** — Hu, Yin et al., *Metric3D v2: A Versatile Monocular Geometric Foundation Model for Zero-shot
+- **HaMeR**: Pavlakos, Shan, Radosavovic, Kanazawa, Fouhey, Malik, *Reconstructing Hands in 3D with Transformers*,
+  CVPR 2024. [arXiv:2312.05251](https://arxiv.org/abs/2312.05251) · [code](https://github.com/geopavlakos/hamer).
+  Dyn-HaMR uses it, through its fork, for the hands on each frame.
+- **WiLoR**: Potamias, Zhang, Deng, Zafeiriou, *WiLoR: End-to-end 3D Hand Localization and Reconstruction
+  in-the-wild*, CVPR 2025. [arXiv:2409.12259](https://arxiv.org/abs/2409.12259) ·
+  [code](https://github.com/rolpotamias/WiLoR). HaWoR and Dyn-HaMR use its hand detector.
+- **Metric3D v2**: Hu, Yin et al., *Metric3D v2: A Versatile Monocular Geometric Foundation Model for Zero-shot
   Metric Depth and Surface Normal Estimation*, TPAMI 2024. [arXiv:2404.15506](https://arxiv.org/abs/2404.15506) ·
-  [code](https://github.com/YvanYin/Metric3D) (the metric scale of HaWoR's and LingBot-Map's cameras)
-- **ViPE** — Huang et al., *ViPE: Video Pose Engine for 3D Geometric Perception*, 2025.
+  [code](https://github.com/YvanYin/Metric3D). It gives HaWoR's and LingBot-Map's cameras their metric scale.
+- **ViPE**: Huang et al., *ViPE: Video Pose Engine for 3D Geometric Perception*, 2025.
   [arXiv:2508.10934](https://arxiv.org/abs/2508.10934) · [code](https://github.com/nv-tlabs/vipe)
-- **LingBot-Map** — Robbyant Team, *LingBot-Map: Geometric Context Transformer for Streaming 3D Reconstruction*,
+- **LingBot-Map**: Robbyant Team, *LingBot-Map: Geometric Context Transformer for Streaming 3D Reconstruction*,
   2026. [arXiv:2604.14141](https://arxiv.org/abs/2604.14141) · [code](https://github.com/Robbyant/lingbot-map)
-- **EgoDex** — Hoque, Huang, Yoon, Sivapurapu, Zhang, *EgoDex: Learning Dexterous Manipulation from Large-Scale
+- **EgoDex**: Hoque, Huang, Yoon, Sivapurapu, Zhang, *EgoDex: Learning Dexterous Manipulation from Large-Scale
   Egocentric Video*, ICLR 2026. [arXiv:2505.11709](https://arxiv.org/abs/2505.11709) ·
   [data](https://github.com/apple/ml-egodex)
-- **EgoVerse** — Punamiya, Kareer et al., *EgoVerse: An Egocentric Human Dataset for Robot Learning from Around
+- **EgoVerse**: Punamiya, Kareer et al., *EgoVerse: An Egocentric Human Dataset for Robot Learning from Around
   the World*, RSS 2026. [arXiv:2604.07607](https://arxiv.org/abs/2604.07607) ·
   [code](https://github.com/GaTech-RL2/EgoVerse)
-- **MANO** — Romero, Tzionas, Black, *Embodied Hands: Modeling and Capturing Hands and Bodies Together*,
+- **MANO**: Romero, Tzionas, Black, *Embodied Hands: Modeling and Capturing Hands and Bodies Together*,
   SIGGRAPH Asia 2017. [mano.is.tue.mpg.de](https://mano.is.tue.mpg.de/)
+
+</details>
 
 ## Contact
 

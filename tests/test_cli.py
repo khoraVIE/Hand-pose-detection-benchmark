@@ -90,8 +90,12 @@ def test_evaluate_writes_per_clip_csv_and_summary(tmp_path: Path, monkeypatch: p
     assert leaderboard.main([*args, "--check"]) == 0
     text = readme.read_text()
     assert text.startswith("intro\n") and text.endswith("outro\n") and "old" not in text
-    assert "| `toy_backend` | `v0` | 1 | 0.0 | 0.0 | 0.00 | TODO | 1.000 | 90.00 | Toy GPU |" in text
+    assert "| `toy_backend` | 1 | 0.0 | 0.0 | 0.00 | TODO | 1.000 | 90.00 |" in text
     assert "| `hawor` | TODO | TODO |" in text
+    # The version and the GPU sit in the fold-out table under the scores, one row per method.
+    assert "<details>" in text and "| `toy_backend` | `v0` | Toy GPU |" in text
+    assert "| `hawor` | TODO | TODO |\n" in text.split("<details>")[1]
+    assert leaderboard.short_gpu("NVIDIA A100-SXM4-40GB") == "A100 40GB"
     table = (tmp_path / "results/leaderboard.csv").read_text().splitlines()
     assert table[0].startswith("tag,dataset,version,n_clips,hand_pa_mpjpe_mm")
     assert "toy_backend,egodex,v0,1,0.0,0.0,0.00,,1.000,90.00,Toy GPU" in table
