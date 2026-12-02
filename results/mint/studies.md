@@ -40,7 +40,7 @@ Use the clip's calibrated focal length instead of the predicted one to place the
 | Setting | Dataset | Clips | Camera-space MPJPE mm | PA-MPJPE mm | Clips improved / regressed |
 |---|---|---|---|---|---|
 | off (default) | egodex | 200 | 204.5 | 10.7 | – |
-| on | egodex | 200 | 113.8 | 10.7 | 170 / 30 |
+| on | egodex | 200 | 113.8 | 10.7 | 169 / 31 |
 | off (default) | egoverse_aria | 200 | 85.5 | 9.0 | – |
 | on | egoverse_aria | 200 | 54.7 | 9.0 | 173 / 25 |
 
