@@ -1,49 +1,47 @@
-# Hand Pose Detection Benchmark
+<h1 align="center">Hand Pose Detection Benchmark</h1>
 
-Given a first-person video, where is the camera, and where are both hands, in 3D, on every frame? This repo runs
-published methods for that question on the same egocentric clips and scores them all the same way.
+<p align="center">
+  <b>Where is the camera, and where are both hands, in 3D, on every frame of a first-person video?</b><br>
+  Six published methods, run on the same 400 egocentric clips and scored the same way.
+</p>
 
-![The input video, the device's own hand tracking, and four methods' hands on an EgoDex clip](results/figures/demo_egodex.gif)
+<p align="center">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue">
+  <img alt="6 methods" src="https://img.shields.io/badge/methods-6-2a9d8f">
+  <img alt="400 clips, 9 hours of video" src="https://img.shields.io/badge/clips-400%20(9%20h)-e9a11a">
+  <a href="#leaderboard"><img alt="Leaderboard" src="https://img.shields.io/badge/%F0%9F%8F%86-leaderboard-d97757"></a>
+</p>
 
-*An EgoDex clip (pouring a drink). Top left is the input video. The other panels draw each method's 3D hands, seen
-through its own camera. Ground truth is the Apple Vision Pro's hand tracking. The three ACE-Ego-Hand rows share their
-hands, so one panel shows them. Made with `python -m exp.demo`; there is also an
-[mp4](results/figures/demo_egodex.mp4).*
+<p align="center">
+  <img alt="The input video, the device's own hand tracking, and four methods' hands on an EgoDex clip" src="results/figures/demo_egodex.gif" width="760">
+</p>
 
-## TL;DR
+<p align="center"><sub>
+  An EgoDex clip (pouring a drink). Top left is the input video; the other panels draw each method's 3D hands, seen through its own camera.<br>
+  Ground truth is the Apple Vision Pro's hand tracking. The three ACE-Ego-Hand rows share their hands, so one panel shows them.<br>
+  Made with <code>python -m exp.demo</code>; also as an <a href="results/figures/demo_egodex.mp4">mp4</a>.
+</sub></p>
 
-- **Six methods, 400 clips.** MINT, HaWoR, Dyn-HaMR and three versions of ACE-Ego-Hand, each run on 200 EgoDex and
-  200 EgoVerse Aria episodes (9 hours of video). Both datasets come with the recording device's own hand and camera
-  tracking as ground truth.
-- **Best hands: MINT.** It has the lowest hand error on both datasets and is among the cheapest to run.
-  ACE-Ego-Hand is close behind.
-- **Best camera: LingBot-Map** (the `ace_lingbot` row). On Aria it loses the camera on 1 clip in 200. The other
-  camera trackers lose it on 11 to 17 % of the Aria clips.
-- **One interface for everything.** A method or a dataset is one Python file. The [tutorials](#tutorials) show how
-  to read the results, add your own method and tune one.
+## What it does
 
-## Contents
+- **Compares six methods**: MINT, HaWoR, Dyn-HaMR and three versions of ACE-Ego-Hand.
+- **Uses real device tracking as ground truth**: 200 EgoDex clips (Apple Vision Pro) and 200 EgoVerse clips
+  (Project Aria), 9 hours of video in total.
+- **Scores hands and camera**: hand shape, hand orientation, camera rotation, drift, coverage and GPU cost.
+- **Keeps one interface for everything**: a method or a dataset is one Python file, and every method writes the
+  same [pose format](#pose-format).
+- **Lets you add your own method**: write one class, run it, and its row appears in the leaderboard.
 
-- [Leaderboard](#leaderboard)
-- [Studies](#studies)
-- [Methods](#methods)
-- [Datasets](#datasets)
-- [Getting started](#getting-started)
-- [Tutorials](#tutorials)
-- [Pose format](#pose-format)
-- [Metrics](#metrics)
-- [Project structure](#project-structure)
-- [Roadmap](#roadmap)
-- [References](#references)
-- [Contact](#contact)
-- [Acknowledgement](#acknowledgement)
+## Key findings
+
+| | Question | Answer |
+|---|---|---|
+| ✋ | **Best hands** | **MINT.** It has the lowest hand error on both datasets and is among the cheapest to run. ACE-Ego-Hand is close behind. |
+| 🎥 | **Best camera** | **LingBot-Map** (the `ace_lingbot` row). On Aria it loses the camera on 1 clip in 200. The other camera trackers lose it on 11 to 17 % of the Aria clips. |
 
 ## Leaderboard
 
 One row per method. Lower is better, except *Hands scored*. 🏆 marks the best value in each column.
-
-`python -m exp.leaderboard` writes these tables from [`results/leaderboard.csv`](results/leaderboard.csv).
-Don't edit them by hand.
 
 <!-- leaderboard:start -->
 **egodex**
@@ -83,19 +81,13 @@ Don't edit them by hand.
 </details>
 <!-- leaderboard:end -->
 
-**The data behind the numbers.** Each dataset has a fixed set of 200 episodes, listed in
-[`data_provider/manifest.yaml`](data_provider/manifest.yaml) together with the rule that picked them. Every method
-runs on the same clips. The episodes are also on the team's Hugging Face dataset (see
-[`data_provider/README.md`](data_provider/README.md#download)).
+> [!WARNING]
+> **Absolute hand positions on EgoDex are only indicative.** Apple notes that EgoDex's hand joints, projected into
+> the video, "may not exactly match the hand joints in the video", because the video is synthesised from several
+> headset cameras. There, treat `hand_cam_mpjpe`, `hand_ga_mpjpe` and the visibility split as indicative only. PA
+> and RA are the reliable hand numbers. The camera metrics are not affected.
 
-| Dataset | Episodes | Frames | Video | How they were picked |
-|---|---|---|---|---|
-| `egodex` | 200 | 106,577 | 59 min | the first four test episodes of each of the 52 tasks, skipping any under 3 s |
-| `egoverse_aria` | 200 | 873,487 | 8.1 h | spread evenly over the 2,576 Aria episodes of the release, none over 5.5 min |
-
-The first, smaller sets (20 EgoDex and 5 Aria episodes) are still there as the `pilot` sets.
-
-**How to read the table.**
+**How to read it**
 
 - **PA-MPJPE** measures hand shape only. **RA-MPJPE** adds the hand's orientation. The camera columns compare the
   camera paths. [Metrics](#metrics) defines each one.
@@ -107,16 +99,38 @@ The first, smaller sets (20 EgoDex and 5 Aria episodes) are still there as the `
 - **Clips** is how many clips a method was scored on. HaWoR and `ace_hawor` fail on two EgoDex clips where the
   camera barely moves, and on one long Aria clip. Dyn-HaMR fails on one Aria clip. These failures come from the
   upstream code.
-- On EgoDex, absolute hand positions are only indicative. The caveat is under [Metrics](#metrics).
 
-## Studies
+<details>
+<summary><b>Every clip as a dot: the leaderboard figures</b></summary>
 
-Smaller questions, answered on the way. Each one has its own table in `results/<backend>/studies.md`.
+![EgoDex: mean per method and every clip](results/figures/leaderboard_egodex.png)
 
-- [MINT](results/mint/studies.md): the presence threshold, and correcting MINT's focal length.
-- [HaWoR](results/hawor/studies.md): the hand frames HaWoR fills in when it can't see a hand.
-- [ACE-Ego-Hand](results/ace/studies.md): which camera tracker to pair it with, and the presence threshold.
-- [Dyn-HaMR](results/dynhamr/studies.md): the hand frames Dyn-HaMR interpolates.
+![EgoVerse Aria: mean per method and every clip](results/figures/leaderboard_egoverse_aria.png)
+
+Made with `python -m exp.figures`.
+
+</details>
+
+<details>
+<summary><b>Which clips were used</b></summary>
+
+Each dataset has a fixed set of 200 episodes, listed in
+[`data_provider/manifest.yaml`](data_provider/manifest.yaml) together with the rule that picked them. Every method
+runs on the same clips. The episodes are also on the team's Hugging Face dataset (see
+[`data_provider/README.md`](data_provider/README.md#download)).
+
+| Dataset | Episodes | Frames | Video | How they were picked |
+|---|---|---|---|---|
+| `egodex` | 200 | 106,577 | 59 min | the first four test episodes of each of the 52 tasks, skipping any under 3 s |
+| `egoverse_aria` | 200 | 873,487 | 8.1 h | spread evenly over the 2,576 Aria episodes of the release, none over 5.5 min |
+
+The first, smaller sets (20 EgoDex and 5 Aria episodes) are still there as the `pilot` sets.
+
+</details>
+
+> [!NOTE]
+> `python -m exp.leaderboard` writes these tables from [`results/leaderboard.csv`](results/leaderboard.csv). Don't
+> edit them by hand.
 
 ## Methods
 
@@ -132,6 +146,13 @@ Smaller questions, answered on the way. Each one has its own table in `results/<
 All six run end to end on an A100. [`backends/envs/README.md`](backends/envs/README.md) lists the upstream repos
 and the commits they are pinned to.
 
+**Studies.** Smaller questions, answered on the way:
+
+- [MINT](results/mint/studies.md): the presence threshold, and correcting MINT's focal length.
+- [HaWoR](results/hawor/studies.md): the hand frames HaWoR fills in when it can't see a hand.
+- [ACE-Ego-Hand](results/ace/studies.md): which camera tracker to pair it with, and the presence threshold.
+- [Dyn-HaMR](results/dynhamr/studies.md): the hand frames Dyn-HaMR interpolates.
+
 ## Datasets
 
 | `--dataset` | Source | Ground truth | Scored |
@@ -141,18 +162,30 @@ and the commits they are pinned to.
 
 [`data_provider/README.md`](data_provider/README.md) explains how to download them and how to add a dataset.
 
-## Getting started
+## How it works
 
-### 1. Install
+```mermaid
+flowchart LR
+    V["Egocentric clips<br>EgoDex, EgoVerse Aria"] --> B["Method (backend)<br>in its own env, on a GPU"]
+    B --> P["One pose format<br>camera + 21 joints per hand"]
+    P --> E["exp.evaluate<br>same metrics for all"]
+    G["Device tracking<br>ground truth"] --> E
+    E --> L["exp.leaderboard<br>CSV and the tables above"]
+```
+
+The ground truth is used only for scoring. Nothing is fitted to it when a method runs.
+
+## Setup
 
 The core env runs everything except the models. It needs Python 3.11 or later.
 
 ```bash
 pip install -r requirements.txt
+python run.py --backend mint --dataset egodex --clips smoke --dry-run   # shows what a run would do: no data, env or GPU
 ```
 
 Each method runs in its own env, built by a setup script under `backends/envs/<backend>/`
-([`backends/envs/README.md`](backends/envs/README.md)). For MINT:
+([`backends/envs/README.md`](backends/envs/README.md)). For MINT, which also needs `ffmpeg` on your `PATH`:
 
 ```bash
 git submodule update --init third_party/wuji-ego-mint
@@ -160,45 +193,35 @@ bash backends/envs/mint/setup_env.sh
 python backends/envs/mint/download_models.py --mano-source <folder with your MANO_LEFT.pkl and MANO_RIGHT.pkl>
 ```
 
-MINT also needs `ffmpeg` on your `PATH`.
-
-### 2. Get the data
-
-Download the `smoke` clips first. They are two short clips per dataset. Follow
-[`data_provider/README.md`](data_provider/README.md), then check them:
+Then download the `smoke` clips, two short clips per dataset, as
+[`data_provider/README.md`](data_provider/README.md) describes. Check them, run MINT for real, and compare the
+numbers with ours. The run takes a few minutes, mostly loading the model.
 
 ```bash
-pytest -m integration -k smoke_clips
+pytest -m integration -k smoke_clips     # the clips are in place
+bash scripts/egodex/mint.sh              # run and score MINT
+pytest -m integration                    # your numbers match ours
 ```
 
-### 3. Try it
+## Using it
 
-See what a run would do. This needs no data, env or GPU:
+| You want to | Do this |
+|---|---|
+| Run a method | `python run.py --backend mint --dataset egodex --clips leaderboard` |
+| Score it | `python -m exp.evaluate --tag mint --dataset egodex --clips leaderboard` |
+| Update the leaderboard | `python -m exp.leaderboard` |
+| Run and score in one go | `bash scripts/<dataset>/<backend>.sh` |
+| Explore the results | [Tutorial 1](tutorial/01_read_the_results.ipynb), on a CPU |
+| Add your own method | [Add your own method](#add-your-own-method) |
 
-```bash
-python run.py --backend mint --dataset egodex --clips smoke --dry-run
-```
+Predictions go to `out/<tag>/<dataset>/` and metrics to `results/<tag>/<dataset>/`.
 
-Then run it for real and check the numbers against ours. It takes a few minutes, mostly loading the model.
+> [!TIP]
+> Running all six methods on both 200-clip sets takes about 300 GPU-hours. Use `--clips pilot` or `smoke` for quick
+> checks.
 
-```bash
-bash scripts/egodex/mint.sh
-pytest -m integration
-```
-
-Jobs run on the GPU of the machine you are on. On a cluster or in a container, set `JOB_LAUNCHER` once in
-[`scripts/config.sh`](scripts/config.sh), for example `JOB_LAUNCHER="srun --gres=gpu:1"`. For a personal setting,
-use `scripts/config.local.sh`, which git ignores.
-
-### 4. Run and score a method
-
-Each script under `scripts/<dataset>/<backend>.sh` runs the first two steps:
-
-```bash
-python run.py --backend mint --dataset egodex --clips leaderboard        # predictions in out/mint/egodex/
-python -m exp.evaluate --tag mint --dataset egodex --clips leaderboard   # metrics in results/mint/egodex/
-python -m exp.leaderboard                                                # results/leaderboard.csv and the tables
-```
+<details>
+<summary><b>Options, clusters and containers</b></summary>
 
 - `--clips` takes a clip set from `data_provider/manifest.yaml` (`smoke`, `pilot`, `leaderboard`), `all`, or a
   list of clip ids.
@@ -207,10 +230,13 @@ python -m exp.leaderboard                                                # resul
 - `--job-cmd` replaces the method's launch command, for example
   `--job-cmd "srun --gres=gpu:1 backends/envs/mint/run_job.sh"`.
 
-Running all six methods on both 200-clip sets takes about 300 GPU-hours. Use `--clips pilot` or `smoke` for
-quick checks.
+Jobs run on the GPU of the machine you are on. On a cluster or in a container, set `JOB_LAUNCHER` once in
+[`scripts/config.sh`](scripts/config.sh), for example `JOB_LAUNCHER="srun --gres=gpu:1"`. For a personal setting,
+use `scripts/config.local.sh`, which git ignores.
 
-### 5. Add your own method
+</details>
+
+### Add your own method
 
 Write `backends/<name>.py` with a class that has a `name`, a `version` and a
 `run(clip, dataset, work_dir)` method that returns a `ClipPose` ([`pose_format.py`](pose_format.py)). If your
@@ -220,10 +246,7 @@ then appears in the leaderboard.
 
 The [second tutorial](tutorial/02_add_your_own_backend.ipynb) builds two small backends step by step.
 
-To read the code, start with `scripts/egodex/mint.sh`, then `run.py`, `backends/base.py`, `backends/mint.py`,
-`data_provider/base.py`, `exp/evaluate.py` and `utils/metrics.py`.
-
-## Tutorials
+### Tutorials
 
 Three notebooks in [`tutorial/`](tutorial/). Each one runs on a CPU.
 
@@ -250,6 +273,9 @@ alignments they state.
 Every frame counts where the ground truth has the hand (or camera) and the method predicted one. Nothing is
 filtered out. The code is in [`utils/metrics.py`](utils/metrics.py).
 
+<details>
+<summary><b>All metrics and what they mean</b></summary>
+
 | Metric | Meaning |
 |---|---|
 | `hand_pa_mpjpe_mm` | joint error after aligning each frame's hand (Procrustes): hand shape only |
@@ -264,12 +290,15 @@ filtered out. The code is in [`utils/metrics.py`](utils/metrics.py).
 | `cam_rpe_1s_m` | mean error of the camera's movement over 1 s: drift, no alignment |
 | `cam_path_len_pred_m` vs `cam_path_len_gt_m` | checks the metric scale: a ratio near 1 means the scale is right. `cam_scale` is the fitted scale |
 
-**EgoDex caveat.** Apple notes that EgoDex's hand joints, projected into the video, "may not exactly match the hand
-joints in the video". The video is synthesised from several headset cameras. So on EgoDex, treat
-`hand_cam_mpjpe`, `hand_ga_mpjpe` and the visibility split as indicative only. PA and RA are the reliable hand
-numbers there. The camera metrics are not affected.
+</details>
 
-## Project structure
+## Status
+
+Everything planned for this study is done: both datasets, all six methods on the 200-clip sets, the metrics, the
+studies and the tutorials.
+
+<details>
+<summary><b>Repository layout</b></summary>
 
 ```
 run.py                    python run.py --backend <name> --dataset <name> --clips <set>: predictions
@@ -303,25 +332,19 @@ tests/                    unit tests (no data, no GPU); `pytest -m integration` 
 
 `data/` (datasets, weights, envs) and `out/` (predictions, job files) are not in git.
 
-## Roadmap
+To read the code, start with `scripts/egodex/mint.sh`, then `run.py`, `backends/base.py`, `backends/mint.py`,
+`data_provider/base.py`, `exp/evaluate.py` and `utils/metrics.py`.
 
-| Step | State |
-|---|---|
-| Pose format, backend and dataset interfaces, `run.py --dry-run` | ✅ done |
-| Datasets: EgoDex and EgoVerse Aria, with smoke clip sets | ✅ done |
-| Metrics, checked against our earlier MINT evaluation on the EgoDex smoke clips | ✅ done |
-| All six methods: adapters, envs and jobs, with upstream code pinned as submodules | ✅ done |
-| The `pilot` sets (20 EgoDex and 5 Aria episodes), every method run on them | ✅ done |
-| The `leaderboard` sets (200 EgoDex and 200 Aria episodes), every method run on them | ✅ done |
-| Studies: MINT presence threshold and focal correction, HaWoR infilled frames, ACE presence threshold, Dyn-HaMR interpolated frames | ✅ done (`results/<backend>/studies.md`) |
-| `tutorial/` notebooks: read the results, add your own backend, tune MINT | ✅ done |
+</details>
+
+Run the unit tests with `pytest`. They need no data and no GPU.
 
 ## References
 
 The methods, components and datasets this study compares.
 
 <details>
-<summary>Show all 12 references</summary>
+<summary><b>Show all 12 references</b></summary>
 
 - **MINT**: Zhu et al., *MINT: A Unified Model for World-Space Camera and Hand Motion Estimation from Scalable
   Egocentric Pipeline Supervision*, 2026. [arXiv:2609.04958](https://arxiv.org/abs/2609.04958) ·
@@ -359,13 +382,8 @@ The methods, components and datasets this study compares.
 
 ## Contact
 
-If you have any questions or suggestions, feel free to contact our maintenance team:
-
-Current:
-
-Minh Hoang Nguyen (Ph.D., minhhoangnguyen0911@gmail.com)
-
-Or describe it in Issues.
+Questions and suggestions are welcome in [Issues](https://github.com/khoraVIE/Hand-pose-detection-benchmark/issues),
+or write to the maintainer: Minh Hoang Nguyen (Ph.D., minhhoangnguyen0911@gmail.com).
 
 ## Acknowledgement
 
