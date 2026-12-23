@@ -9,6 +9,7 @@
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue">
   <img alt="6 methods" src="https://img.shields.io/badge/methods-6-2a9d8f">
   <img alt="400 clips, 9 hours of video" src="https://img.shields.io/badge/clips-400%20(9%20h)-e9a11a">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
   <a href="#leaderboard"><img alt="Leaderboard" src="https://img.shields.io/badge/%F0%9F%8F%86-leaderboard-d97757"></a>
 </p>
 
@@ -392,3 +393,8 @@ This study stands on the work of the methods and datasets it compares:
 [Dyn-HaMR](https://github.com/ZhengdiYu/Dyn-HaMR), [ACE-Ego-Hand](https://github.com/ggxxii/ACE-Ego-Hand),
 [ViPE](https://github.com/nv-tlabs/vipe), [LingBot-Map](https://github.com/robbyant/lingbot-map),
 [EgoDex](https://github.com/apple-aiml-research/ml-egodex) and [EgoVerse](https://github.com/GaTech-RL2/EgoVerse).
+
+## License
+
+The code in this repository is under the [MIT license](LICENSE). It does not cover the methods in `third_party/`, the
+model weights, MANO or the datasets: each has its own license, and some may not allow commercial use.
