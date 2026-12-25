@@ -396,5 +396,9 @@ This study stands on the work of the methods and datasets it compares:
 
 ## License
 
-The code in this repository is under the [MIT license](LICENSE). It does not cover the methods in `third_party/`, the
-model weights, MANO or the datasets: each has its own license, and some may not allow commercial use.
+The code in this repository is released under the [MIT License](LICENSE).
+
+That covers this repository's own code only. The methods under `third_party/` are git submodules and keep
+their own licenses, as do their model weights; some may not allow commercial use. The datasets (EgoDex,
+EgoVerse) and the MANO hand model are not part of this repository and are used under their own terms; figures
+and videos here that show dataset frames remain subject to those terms.
