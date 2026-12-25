@@ -392,3 +392,12 @@ This study stands on the work of the methods and datasets it compares:
 [Dyn-HaMR](https://github.com/ZhengdiYu/Dyn-HaMR), [ACE-Ego-Hand](https://github.com/ggxxii/ACE-Ego-Hand),
 [ViPE](https://github.com/nv-tlabs/vipe), [LingBot-Map](https://github.com/robbyant/lingbot-map),
 [EgoDex](https://github.com/apple-aiml-research/ml-egodex) and [EgoVerse](https://github.com/GaTech-RL2/EgoVerse).
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE).
+
+That covers this repository's own code only. The methods under `third_party/` are git submodules and keep
+their own licenses, as do their model weights. The datasets (EgoDex, EgoVerse) and the MANO hand model are
+not part of this repository and are used under their own terms; figures and videos here that show dataset
+frames remain subject to those terms.
