@@ -9,6 +9,7 @@
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue">
   <img alt="6 methods" src="https://img.shields.io/badge/methods-6-2a9d8f">
   <img alt="400 clips, 9 hours of video" src="https://img.shields.io/badge/clips-400%20(9%20h)-e9a11a">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
   <a href="#leaderboard"><img alt="Leaderboard" src="https://img.shields.io/badge/%F0%9F%8F%86-leaderboard-d97757"></a>
 </p>
 
@@ -398,6 +399,6 @@ This study stands on the work of the methods and datasets it compares:
 The code in this repository is released under the [MIT License](LICENSE).
 
 That covers this repository's own code only. The methods under `third_party/` are git submodules and keep
-their own licenses, as do their model weights. The datasets (EgoDex, EgoVerse) and the MANO hand model are
-not part of this repository and are used under their own terms; figures and videos here that show dataset
-frames remain subject to those terms.
+their own licenses, as do their model weights; some may not allow commercial use. The datasets (EgoDex,
+EgoVerse) and the MANO hand model are not part of this repository and are used under their own terms; figures
+and videos here that show dataset frames remain subject to those terms.
